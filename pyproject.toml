@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tacitax"
-version = "0.1.0"
+version = "0.0.1.dev0"
 description = "Implicit derivatives and sparsity through JAX solvers"
 readme = "README.md"
 license = "MIT"
@@ -30,7 +30,7 @@ platforms = ["win-64", "linux-64"]
 python = "3.13.*"
 
 [tool.pixi.pypi-dependencies]
-tacitax = { path = ".", editable = true, extras = ["test"] }
+tacitax = { path = ".", editable = true, extras = ["test", "examples"] }
 
 # The oldest supported asdex.
 [tool.pixi.feature.asdex05.pypi-dependencies]
@@ -39,16 +39,17 @@ asdex = "==0.5.2"
 [tool.pixi.feature.asdex1.pypi-dependencies]
 asdex = ">=1.0"
 
-[tool.pixi.feature.examples.pypi-dependencies]
-unopy = ">=0.5"
+# Tools for drawing the diagrams in docs/images. tacitax itself does not need them.
+[tool.pixi.feature.diagrams.dependencies]
+tectonic = "*"
+poppler = "*"
 
-[tool.pixi.feature.examples.tasks]
-sellar = "python examples/sellar/sellar.py"
+[tool.pixi.feature.diagrams.pypi-dependencies]
+pyxdsm = ">=2.3"
 
 [tool.pixi.environments]
-default = ["asdex1"]
+default = ["asdex1", "diagrams"]
 asdex05 = ["asdex05"]
-examples = ["asdex1", "examples"]
 
 [tool.pixi.tasks]
 test = "pytest"

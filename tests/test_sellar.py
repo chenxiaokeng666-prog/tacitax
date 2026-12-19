@@ -1,17 +1,11 @@
 """Check the Sellar example, where unopy is installed."""
 
-import importlib.util
-from pathlib import Path
-
 import numpy as np
 import pytest
 
 pytest.importorskip("unopy")
 
-PATH = Path(__file__).parents[1] / "examples" / "sellar" / "sellar.py"
-spec = importlib.util.spec_from_file_location("sellar", PATH)
-sellar = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(sellar)
+from tacitax.examples import sellar  # noqa: E402
 
 
 @pytest.mark.filterwarnings("ignore:Detected a fully dense", "ignore:Coloring used")
@@ -31,3 +25,11 @@ def test_sparse_and_dense_agree():
     np.testing.assert_allclose(sparse, dense, atol=1e-8)
     # The limit on z1 between neighbors matters, so the stations really are linked.
     assert np.isclose(abs(np.diff(sparse[::3])).max(), sellar.Z1_STEP, atol=1e-6)
+
+
+def test_command_line(capsys):
+    sellar.main(["2", "--only", "sparse"])
+    out = capsys.readouterr().out
+    assert "sparse" in out and "dense" not in out
+    with pytest.raises(SystemExit):
+        sellar.main(["0"])
