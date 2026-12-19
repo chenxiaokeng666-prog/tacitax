@@ -1,5 +1,7 @@
 # tacitax
 
+*tacit ax*, pronounced /ˈtæsɪt æks/
+
 Implicit derivatives, and sparse Jacobians and Hessians, for solvers written in JAX.
 
 Wrap a solver and its residual with `implicit`, and JAX differentiates the equations instead
