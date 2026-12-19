@@ -12,21 +12,28 @@ Both versions use the same solver, the same optimizer (Uno) and exact derivative
 - ``dense`` uses JAX alone. optimistix differentiates implicitly by itself, so this is a fair
   baseline, but nothing reveals the sparsity.
 
-Usage: python sellar.py [number of stations ...]
+    python -m tacitax.examples.sellar              # 1, 10, 100 and 300 stations
+    python -m tacitax.examples.sellar 10 100       # choose the sizes
+    python -m tacitax.examples.sellar --help
 """
 
-import sys
+import argparse
 import time
 import warnings
 
-import asdex
 import jax
 import jax.numpy as jnp
 import numpy as np
-import optimistix as optx
-import unopy
 
 from tacitax import hessian, implicit, jacobian
+
+try:
+    import optimistix as optx
+    import unopy
+except ImportError as error:
+    raise ImportError(
+        "The Sellar example needs optimistix and unopy: pip install optimistix 'unopy>=0.5'"
+    ) from error
 
 jax.config.update("jax_enable_x64", True)
 
@@ -93,6 +100,9 @@ def dense_derivatives(v, m):
     return (objective, constraints), (np.indices((m, n)).reshape(2, -1), jac), (tril, hess)
 
 
+VERSIONS = {"sparse": sparse_derivatives, "dense": dense_derivatives}
+
+
 def optimize(build, stations):
     """Solve the chain. Returns the design and a dictionary of results."""
     n, m = 3 * stations, 3 * stations - 1
@@ -149,15 +159,40 @@ def optimize(build, stations):
     }
 
 
-def main(sizes):
+def positive(text):
+    """Parse a number of stations."""
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return value
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        prog="python -m tacitax.examples.sellar",
+        description="Optimize a chain of Sellar problems with and without tacitax.",
+    )
+    parser.add_argument(
+        "stations",
+        nargs="*",
+        type=positive,
+        default=[1, 10, 100, 300],
+        help="numbers of stations to run (default: 1 10 100 300). The dense version takes far "
+        "more time and memory beyond a few hundred",
+    )
+    parser.add_argument(
+        "--only", choices=VERSIONS, help="run one version: sparse uses tacitax, dense does not"
+    )
+    args = parser.parse_args(argv)
+    versions = [args.only] if args.only else list(VERSIONS)
+
     # One station has no sparsity to find, and asdex would say so.
-    warnings.simplefilter("ignore", asdex.DensePatternWarning)
-    warnings.simplefilter("ignore", asdex.DenseColoringWarning)
+    warnings.filterwarnings("ignore", message="Detected a fully dense|Coloring used")
     print("stations  version  objective  optimal  iterations  jac nnz  hess nnz  setup s  solve s")
-    for stations in sizes:
+    for stations in args.stations:
         designs = []
-        for name, build in (("sparse", sparse_derivatives), ("dense", dense_derivatives)):
-            design, r = optimize(build, stations)
+        for name in versions:
+            design, r = optimize(VERSIONS[name], stations)
             designs.append(design)
             print(
                 f"{stations:8d}  {name:7s}  {r['objective']:9.4f}  {r['optimal']!s:7s}  "
@@ -165,8 +200,9 @@ def main(sizes):
                 f"{r['setup']:7.2f}  {r['solve']:7.3f}",
                 flush=True,
             )
-        print(f"          largest design difference: {abs(designs[0] - designs[1]).max():.1e}")
+        if len(designs) == 2:
+            print(f"          largest design difference: {abs(designs[0] - designs[1]).max():.1e}")
 
 
 if __name__ == "__main__":
-    main([int(a) for a in sys.argv[1:]] or [1, 10, 100, 300])
+    main()

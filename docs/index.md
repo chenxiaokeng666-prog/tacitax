@@ -25,6 +25,8 @@ tacitax is not on PyPI yet. From a copy of the repository:
 pip install -e .
 ```
 
+Use `pip install -e ".[examples]"` to include what the examples need.
+
 It needs Python 3.12 or later and JAX 0.11. JAX 0.12 is excluded until asdex supports it. For
 a GPU, also install the CUDA build of JAX, for example `pip install "jax[cuda12]<0.12"`. On
 Windows, do this inside WSL2.

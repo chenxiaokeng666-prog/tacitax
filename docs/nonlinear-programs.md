@@ -126,7 +126,7 @@ x, info = nlp.solve(np.asarray(x0))
 ## Using Uno
 
 Uno's Python interface, `unopy`, needs the same pieces, passed as functions.
-[`examples/sellar`](../examples/sellar/sellar.py) uses it, and compares the result with JAX's
+[`tacitax.examples.sellar`](../src/tacitax/examples/sellar.py) uses it, and compares the result with JAX's
 dense derivatives.
 
 ![XDSM of the Sellar chain optimization.](images/sellar_xdsm.svg)

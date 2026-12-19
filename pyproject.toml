@@ -30,7 +30,7 @@ platforms = ["win-64", "linux-64"]
 python = "3.13.*"
 
 [tool.pixi.pypi-dependencies]
-tacitax = { path = ".", editable = true, extras = ["test"] }
+tacitax = { path = ".", editable = true, extras = ["test", "examples"] }
 
 # The oldest supported asdex.
 [tool.pixi.feature.asdex05.pypi-dependencies]
@@ -39,16 +39,9 @@ asdex = "==0.5.2"
 [tool.pixi.feature.asdex1.pypi-dependencies]
 asdex = ">=1.0"
 
-[tool.pixi.feature.examples.pypi-dependencies]
-unopy = ">=0.5"
-
-[tool.pixi.feature.examples.tasks]
-sellar = "python examples/sellar/sellar.py"
-
 [tool.pixi.environments]
 default = ["asdex1"]
 asdex05 = ["asdex05"]
-examples = ["asdex1", "examples"]
 
 [tool.pixi.tasks]
 test = "pytest"

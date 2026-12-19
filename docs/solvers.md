@@ -92,5 +92,5 @@ both levels.
 
 ## A full example
 
-[`examples/sellar`](../examples/sellar/sellar.py) uses optimistix's Newton solver inside an
+[`tacitax.examples.sellar`](../src/tacitax/examples/sellar.py) uses optimistix's Newton solver inside an
 optimization, and compares it with and without sparse derivatives.

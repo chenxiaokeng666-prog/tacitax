@@ -68,7 +68,7 @@ optimistix differentiates implicitly by itself. Wrapping it adds the sparsity. S
 
 ## What sparsity buys in an optimization
 
-[`examples/sellar`](examples/sellar/sellar.py) optimizes a chain of Sellar problems with
+[`tacitax.examples.sellar`](src/tacitax/examples/sellar.py) optimizes a chain of Sellar problems with
 [Uno](https://github.com/cvanaret/Uno). Each station is a coupled solve with three design
 variables, linked to its neighbors by a constraint. Both versions use the same optimistix
 solver and exact first and second derivatives. "Without" uses JAX's own dense derivatives.
@@ -94,7 +94,11 @@ which no longer factors dense matrices.
 
 Times are from one desktop CPU (Ryzen 7 7800X3D) and exclude compilation. Detecting the
 sparsity and compiling took 2 to 7 s with tacitax, and about 2 s without, so for a single small
-problem the dense version finishes first. Run it with `pixi run -e examples sellar`.
+problem the dense version finishes first. To run it, install `optimistix` and `unopy`, then:
+
+```
+python -m tacitax.examples.sellar
+```
 
 ## Documentation
 
@@ -111,7 +115,6 @@ Start with the [introduction](docs/index.md), which covers installation.
 
 ```
 pixi run test
-pixi run -e examples test    # also tests the Sellar example, which needs unopy
 ```
 
 The tests run every `python` block in the documentation and check the values shown after
