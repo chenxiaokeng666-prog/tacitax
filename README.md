@@ -1,6 +1,6 @@
 # tacitax
 
-Implicit derivatives, and sparse Jacobians and Hessians, for solvers written in JAX.
+`tacitax`  _(/ˈtæsɪˌtæks/)_ provides implicit derivatives, and sparse Jacobians and Hessians, for solvers written in JAX.
 
 Wrap a solver and its residual with `implicit`, and JAX differentiates the equations instead
 of the iterations. Sparse Jacobians and Hessians can then be detected *through* the solve,
@@ -87,20 +87,31 @@ them together. That is why the derivatives are sparse:
 These diagrams are [XDSMs](https://github.com/mdolab/pyXDSM). Blocks are on the diagonal. Data
 enters a block from above or below and leaves it to the left or right.
 
-| Stations | Variables | Jacobian + Hessian entries, without | With | Solve time, without | With |
-|---|---|---|---|---|---|
-| 10 | 30 | 1,335 | 138 | 0.02 s | 0.02 s |
-| 100 | 300 | 134,850 | 1,398 | 0.6 s | 0.03 s |
-| 300 | 900 | 1,214,550 | 4,198 | 15 s | 0.07 s |
-| 3,000 | 9,000 | not run | 41,998 | not run | 0.5 s |
+| Stations | Variables | Jacobian + Hessian entries, without | Jacobian + Hessian entries, with | Without (CPU) | With (CPU) | With (GPU) |
+|---|---|---|---|---|---|---|
+| 10 | 30 | 870 + 465 | 78 + 60 | 0.01 s | 0.01 s | 0.24 s |
+| 100 | 300 | 89,700 + 45,150 | 798 + 600 | 0.4 s | 0.02 s | 0.24 s |
+| 300 | 900 | 809,100 + 405,450 | 2,398 + 1,800 | 12 s | 0.05 s | 0.29 s |
+| 3,000 | 9,000 | 80,991,000 + 40,504,500 | 23,998 + 18,000 | not run | 0.4 s | 0.5 s |
+| 30,000 | 90,000 | 8,099,910,000 + 4,050,045,000 | 239,998 + 180,000 | not run | 4.3 s | 2.3 s |
 
-Where both ran, they took the same iterations to the same design. The sparse Jacobian and
-Hessian take 3 products each at 100 and 300 stations. Much of the saving is in the optimizer,
-which no longer factors dense matrices.
+The Hessian is counted as its lower triangle, which is what Uno receives. Where both versions ran,
+they took the same iterations to the same design. The dense version was not run beyond 300
+stations: at 30,000, its two matrices alone would fill about 97 GB.
 
-Times are from one desktop CPU (Ryzen 7 7800X3D) and exclude compilation. Detecting the
-sparsity and compiling took 2 to 7 s with tacitax, and about 2 s without, so for a single small
-problem the dense version finishes first. To run it, install `optimistix` and `unopy`, then:
+The sparse Jacobian and Hessian take 3 products each at 100 and 300 stations. Much of the saving
+is in the optimizer, which no longer factors dense matrices.
+
+**The GPU pays off only for large problems.** It runs the solves and derivatives, while Uno always
+runs on the CPU. Its time hardly changes from 10 to 300 stations, because the fixed cost of each
+call dominates. Here it overtakes the CPU somewhere between 3,000 and 30,000 stations.
+
+Times are the median of repeated runs on one desktop (Ryzen 7 7800X3D and RTX 5070 Ti, under
+WSL2) and exclude setup. Detecting the sparsity and compiling took 2 to 4 s up to 3,000 stations
+and about 24 s at 30,000. The dense version took about 1 s to compile, so for a single small
+problem it finishes first.
+
+To run it, install `optimistix` and `unopy`, then:
 
 ```
 python -m tacitax.examples.sellar
