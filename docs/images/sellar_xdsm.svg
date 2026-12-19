@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1057.58pt" height="321.35pt" viewBox="0 0 1057.58 321.35" font-family="Helvetica, Arial, sans-serif" font-size="10.0">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<g class="xdsm-lines" fill="none">
+<polyline points="475.02,156.35 800.85,156.35 800.85,247.35" stroke="#999999" stroke-width="5.0" stroke-linecap="square" stroke-linejoin="miter"/>
+<polyline points="640.30,201.85 800.85,201.85 800.85,247.35" stroke="#999999" stroke-width="5.0" stroke-linecap="square" stroke-linejoin="miter"/>
+<polyline points="144.10,65.35 475.02,65.35 475.02,156.35" stroke="#999999" stroke-width="5.0" stroke-linecap="square" stroke-linejoin="miter"/>
+<polyline points="144.10,65.35 640.30,65.35 640.30,201.85" stroke="#999999" stroke-width="5.0" stroke-linecap="square" stroke-linejoin="miter"/>
+<polyline points="144.10,65.35 968.49,65.35 968.49,292.85" stroke="#999999" stroke-width="5.0" stroke-linecap="square" stroke-linejoin="miter"/>
+<polyline points="144.10,65.35 800.85,65.35 800.85,247.35" stroke="#999999" stroke-width="5.0" stroke-linecap="square" stroke-linejoin="miter"/>
+<polyline points="800.85,247.35 144.10,247.35 144.10,65.35" stroke="#999999" stroke-width="5.0" stroke-linecap="square" stroke-linejoin="miter"/>
+<polyline points="475.02,156.35 144.10,156.35 144.10,65.35" stroke="#999999" stroke-width="5.0" stroke-linecap="square" stroke-linejoin="miter"/>
+<polyline points="640.30,201.85 144.10,201.85 144.10,65.35" stroke="#999999" stroke-width="5.0" stroke-linecap="square" stroke-linejoin="miter"/>
+<polyline points="968.49,292.85 144.10,292.85 144.10,65.35" stroke="#999999" stroke-width="5.0" stroke-linecap="square" stroke-linejoin="miter"/>
+<polyline points="290.09,110.85 475.02,110.85 475.02,156.35" stroke="#999999" stroke-width="5.0" stroke-linecap="square" stroke-linejoin="miter"/>
+<polyline points="475.02,156.35 290.09,156.35 290.09,110.85" stroke="#999999" stroke-width="5.0" stroke-linecap="square" stroke-linejoin="miter"/>
+<polyline points="290.09,110.85 640.30,110.85 640.30,201.85" stroke="#999999" stroke-width="5.0" stroke-linecap="square" stroke-linejoin="miter"/>
+<polyline points="640.30,201.85 290.09,201.85 290.09,110.85" stroke="#999999" stroke-width="5.0" stroke-linecap="square" stroke-linejoin="miter"/>
+<polyline points="144.10,24.18 144.10,65.35" stroke="#999999" stroke-width="5.0" stroke-linecap="square" stroke-linejoin="miter"/>
+<polyline points="49.88,65.35 144.10,65.35" stroke="#999999" stroke-width="5.0" stroke-linecap="square" stroke-linejoin="miter"/>
+<polyline points="290.09,110.85 475.02,110.85 475.02,156.35" stroke="#000000" stroke-width="1.0" stroke-linecap="butt" stroke-linejoin="miter"/>
+<polyline points="290.09,110.85 640.30,110.85 640.30,201.85" stroke="#000000" stroke-width="1.0" stroke-linecap="butt" stroke-linejoin="miter"/>
+<polyline points="475.02,156.35 290.09,156.35 290.09,110.85" stroke="#000000" stroke-width="1.0" stroke-linecap="butt" stroke-linejoin="miter"/>
+<polyline points="640.30,201.85 290.09,201.85 290.09,110.85" stroke="#000000" stroke-width="1.0" stroke-linecap="butt" stroke-linejoin="miter"/>
+<polyline points="144.10,65.35 290.09,65.35 290.09,110.85" stroke="#000000" stroke-width="1.0" stroke-linecap="butt" stroke-linejoin="miter"/>
+<polyline points="290.09,110.85 800.85,110.85 800.85,247.35" stroke="#000000" stroke-width="1.0" stroke-linecap="butt" stroke-linejoin="miter"/>
+<polyline points="290.09,110.85 968.49,110.85 968.49,292.85" stroke="#000000" stroke-width="1.0" stroke-linecap="butt" stroke-linejoin="miter"/>
+<polyline points="800.85,247.35 144.10,247.35 144.10,65.35" stroke="#000000" stroke-width="1.0" stroke-linecap="butt" stroke-linejoin="miter"/>
+<polyline points="968.49,292.85 144.10,292.85 144.10,65.35" stroke="#000000" stroke-width="1.0" stroke-linecap="butt" stroke-linejoin="miter"/>
+</g>
+<polygon points="475.02,138.60 472.02,133.60 478.02,133.60" fill="#000000"/>
+<polygon points="640.30,184.10 637.30,179.10 643.30,179.10" fill="#000000"/>
+<polygon points="290.09,128.60 293.09,133.60 287.09,133.60" fill="#000000"/>
+<polygon points="290.09,128.60 293.09,133.60 287.09,133.60" fill="#000000"/>
+<polygon points="290.09,93.10 287.09,88.10 293.09,88.10" fill="#000000"/>
+<polygon points="800.85,229.60 797.85,224.60 803.85,224.60" fill="#000000"/>
+<polygon points="968.49,275.10 965.49,270.10 971.49,270.10" fill="#000000"/>
+<polygon points="144.10,83.10 147.10,88.10 141.10,88.10" fill="#000000"/>
+<polygon points="144.10,83.10 147.10,88.10 141.10,88.10" fill="#000000"/>
+<g><title>external input → Uno
+x_z1: initial value of design variable z1 (shape (10,), no units)
+x_z2: initial value of design variable z2 (shape (10,), no units)
+x_x: initial value of design variable x (shape (10,), no units)</title><polygon points="103.06,10.00 192.72,10.00 185.13,38.35 95.47,38.35" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/></g>
+<g><title>Uno → final output
+x_z1: optimum of design variable z1 (shape (10,), no units)
+x_z2: optimum of design variable z2 (shape (10,), no units)
+x_x: optimum of design variable x (shape (10,), no units)</title><polygon points="19.91,46.85 89.77,46.85 79.85,83.85 10.00,83.85" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/></g>
+<g class="xdsm-block" data-key="opt:"><title>ScipyMinimizeOptimizer
+optimizer driving the model</title><rect x="111.40" y="46.85" width="65.39" height="37.00" rx="18.50" ry="18.50" fill="#B3D5ED" stroke="#000000" stroke-width="0.8"/></g>
+<g><title>Uno → Discipline 1: y1 = z12 + z2 + x − 0.2 y2
+x_z1: design variable z1 (shape (10,), no units)
+x_z2: design variable z2 (shape (10,), no units)
+x_x: design variable x (shape (10,), no units)</title><polygon points="443.58,46.85 516.38,46.85 506.47,83.85 433.67,83.85" fill="#E6E6E6" stroke="#000000" stroke-width="0.8"/></g>
+<g><title>Uno → Discipline 2: y2 = √y1 + z1 + z2
+x_z1: design variable z1 (shape (10,), no units)
+x_z2: design variable z2 (shape (10,), no units)</title><polygon points="615.88,46.85 674.63,46.85 664.71,83.85 605.97,83.85" fill="#E6E6E6" stroke="#000000" stroke-width="0.8"/></g>
+<g><title>Uno → Objective: Σ x2 + z2 + y1 + exp(−y2)
+x_z2: design variable z2 (shape (10,), no units)
+x_x: design variable x (shape (10,), no units)</title><polygon points="778.38,46.85 833.23,46.85 823.31,83.85 768.46,83.85" fill="#E6E6E6" stroke="#000000" stroke-width="0.8"/></g>
+<g><title>Uno → Link: z1 change between stations
+x_z1: design variable z1 (shape (10,), no units)</title><polygon points="953.05,46.85 993.84,46.85 983.92,83.85 943.13,83.85" fill="#E6E6E6" stroke="#000000" stroke-width="0.8"/></g>
+<g class="xdsm-block" data-key="solver:coupled"><title>NewtonSolver
+nonlinear solver on coupled</title><rect x="198.42" y="92.35" width="183.33" height="37.00" rx="18.50" ry="18.50" fill="#FFCB97" stroke="#000000" stroke-width="0.8"/></g>
+<g><title>Newton at each station (optimistix) → Discipline 1: y1 = z12 + z2 + x − 0.2 y2
+y1 (shape (10,), no units)
+y2 → coupled.y2 (shape (10,), no units)</title><polygon points="454.11,92.35 505.85,92.35 495.94,129.35 444.20,129.35" fill="#E6E6E6" stroke="#000000" stroke-width="0.8"/></g>
+<g><title>Newton at each station (optimistix) → Discipline 2: y2 = √y1 + z1 + z2
+y2 (shape (10,), no units)
+y1 → coupled.y1 (shape (10,), no units)</title><polygon points="619.38,92.35 671.13,92.35 661.21,129.35 609.47,129.35" fill="#E6E6E6" stroke="#000000" stroke-width="0.8"/></g>
+<g><title>Discipline 1: y1 = z12 + z2 + x − 0.2 y2 → Uno
+g_y1: constraint y1 (shape (10,), no units)</title><polygon points="128.38,137.85 169.73,137.85 159.81,174.85 118.46,174.85" fill="#E6E6E6" stroke="#000000" stroke-width="0.8"/></g>
+<g><title>Discipline 1: y1 = z12 + z2 + x − 0.2 y2 → Newton at each station (optimistix)
+R_y1: residual of y1 (shape (10,), no units)</title><polygon points="273.54,137.85 316.55,137.85 306.64,174.85 263.63,174.85" fill="#E6E6E6" stroke="#000000" stroke-width="0.8"/></g>
+<g class="xdsm-block" data-key="coupled.d1"><title>coupled.d1
+ExecComp, explicit component</title><polygon points="387.45,137.85 562.59,137.85 562.59,174.85 387.45,174.85" fill="#A3DA97" stroke="#000000" stroke-width="0.8"/></g>
+<g><title>Discipline 1: y1 = z12 + z2 + x − 0.2 y2 → Objective: Σ x2 + z2 + y1 + exp(−y2)
+y1 (shape (10,), no units)</title><polygon points="787.16,137.85 824.45,137.85 814.53,174.85 777.24,174.85" fill="#E6E6E6" stroke="#000000" stroke-width="0.8"/></g>
+<g><title>Discipline 2: y2 = √y1 + z1 + z2 → Uno
+g_y2: constraint y2 (shape (10,), no units)</title><polygon points="128.38,183.35 169.73,183.35 159.81,220.35 118.46,220.35" fill="#E6E6E6" stroke="#000000" stroke-width="0.8"/></g>
+<g><title>Discipline 2: y2 = √y1 + z1 + z2 → Newton at each station (optimistix)
+R_y2: residual of y2 (shape (10,), no units)</title><polygon points="273.54,183.35 316.55,183.35 306.64,220.35 263.63,220.35" fill="#E6E6E6" stroke="#000000" stroke-width="0.8"/></g>
+<g class="xdsm-block" data-key="coupled.d2"><title>coupled.d2
+ExecComp, explicit component</title><polygon points="568.29,183.35 712.30,183.35 712.30,220.35 568.29,220.35" fill="#A3DA97" stroke="#000000" stroke-width="0.8"/></g>
+<g><title>Discipline 2: y2 = √y1 + z1 + z2 → Objective: Σ x2 + z2 + y1 + exp(−y2)
+y2 (shape (10,), no units)</title><polygon points="787.16,183.35 824.45,183.35 814.53,220.35 777.24,220.35" fill="#E6E6E6" stroke="#000000" stroke-width="0.8"/></g>
+<g><title>Objective: Σ x2 + z2 + y1 + exp(−y2) → Uno
+f_obj: objective obj (scalar, no units)</title><polygon points="126.85,228.85 171.26,228.85 161.34,265.85 116.93,265.85" fill="#E6E6E6" stroke="#000000" stroke-width="0.8"/></g>
+<g class="xdsm-block" data-key="objective"><title>objective
+ExecComp, explicit component</title><polygon points="718.00,228.85 883.69,228.85 883.69,265.85 718.00,265.85" fill="#A3DA97" stroke="#000000" stroke-width="0.8"/></g>
+<g><title>Link: z1 change between stations → Uno
+g_dz1: constraint dz1 (shape (9,), no units)</title><polygon points="126.43,274.35 171.67,274.35 161.76,311.35 116.52,311.35" fill="#E6E6E6" stroke="#000000" stroke-width="0.8"/></g>
+<g class="xdsm-block" data-key="link"><title>link
+ExecComp, explicit component</title><polygon points="889.39,274.35 1047.58,274.35 1047.58,311.35 889.39,311.35" fill="#A3DA97" stroke="#000000" stroke-width="0.8"/></g>
+<g class="xdsm-text" fill="#000000" style="pointer-events:none">
+<text x="144.10" y="27.68" text-anchor="middle"><tspan font-size="10.00">x</tspan><tspan font-size="7.00" dy="3.00">z</tspan><tspan font-size="7.00">1</tspan><tspan font-size="7.00" dy="-7.00">(0)</tspan><tspan font-size="10.00" dy="4.00">, </tspan><tspan font-size="10.00">x</tspan><tspan font-size="7.00" dy="3.00">z</tspan><tspan font-size="7.00">2</tspan><tspan font-size="7.00" dy="-7.00">(0)</tspan><tspan font-size="10.00" dy="4.00">, </tspan><tspan font-size="10.00">x</tspan><tspan font-size="7.00" dy="3.00">x</tspan><tspan font-size="7.00" dy="-7.00">(0)</tspan></text>
+<text x="49.88" y="68.85" text-anchor="middle"><tspan font-size="10.00">x</tspan><tspan font-size="7.00" dy="3.00">z</tspan><tspan font-size="7.00">1</tspan><tspan font-size="7.00" dy="-7.00">*</tspan><tspan font-size="10.00" dy="4.00">, </tspan><tspan font-size="10.00">x</tspan><tspan font-size="7.00" dy="3.00">z</tspan><tspan font-size="7.00">2</tspan><tspan font-size="7.00" dy="-7.00">*</tspan><tspan font-size="10.00" dy="4.00">, </tspan><tspan font-size="10.00">x</tspan><tspan font-size="7.00" dy="3.00">x</tspan><tspan font-size="7.00" dy="-7.00">*</tspan></text>
+<text x="144.10" y="62.60" text-anchor="middle"><tspan font-size="10.00">0, 5→1:</tspan></text>
+<text x="144.10" y="75.10" text-anchor="middle"><tspan font-size="10.00">Uno</tspan></text>
+<text x="475.02" y="68.85" text-anchor="middle"><tspan font-size="10.00">2: </tspan><tspan font-size="10.00">x</tspan><tspan font-size="7.00" dy="3.00">z</tspan><tspan font-size="7.00">1</tspan><tspan font-size="10.00" dy="-3.00">, </tspan><tspan font-size="10.00">x</tspan><tspan font-size="7.00" dy="3.00">z</tspan><tspan font-size="7.00">2</tspan><tspan font-size="10.00" dy="-3.00">, </tspan><tspan font-size="10.00">x</tspan><tspan font-size="7.00" dy="3.00">x</tspan></text>
+<text x="640.30" y="68.85" text-anchor="middle"><tspan font-size="10.00">2: </tspan><tspan font-size="10.00">x</tspan><tspan font-size="7.00" dy="3.00">z</tspan><tspan font-size="7.00">1</tspan><tspan font-size="10.00" dy="-3.00">, </tspan><tspan font-size="10.00">x</tspan><tspan font-size="7.00" dy="3.00">z</tspan><tspan font-size="7.00">2</tspan></text>
+<text x="800.85" y="68.85" text-anchor="middle"><tspan font-size="10.00">4: </tspan><tspan font-size="10.00">x</tspan><tspan font-size="7.00" dy="3.00">z</tspan><tspan font-size="7.00">2</tspan><tspan font-size="10.00" dy="-3.00">, </tspan><tspan font-size="10.00">x</tspan><tspan font-size="7.00" dy="3.00">x</tspan></text>
+<text x="968.49" y="68.85" text-anchor="middle"><tspan font-size="10.00">4: </tspan><tspan font-size="10.00">x</tspan><tspan font-size="7.00" dy="3.00">z</tspan><tspan font-size="7.00">1</tspan></text>
+<text x="290.09" y="108.10" text-anchor="middle"><tspan font-size="10.00">1, 3→2:</tspan></text>
+<text x="290.09" y="120.60" text-anchor="middle"><tspan font-size="10.00">Newton at each station (optimistix)</tspan></text>
+<text x="475.02" y="114.35" text-anchor="middle"><tspan font-size="10.00">2: </tspan><tspan font-size="10.00">y</tspan><tspan font-size="7.00" dy="3.00">1</tspan><tspan font-size="10.00" dy="-3.00">, </tspan><tspan font-size="10.00">y</tspan><tspan font-size="7.00" dy="3.00">2</tspan></text>
+<text x="640.30" y="114.35" text-anchor="middle"><tspan font-size="10.00">2: </tspan><tspan font-size="10.00">y</tspan><tspan font-size="7.00" dy="3.00">2</tspan><tspan font-size="10.00" dy="-3.00">, </tspan><tspan font-size="10.00">y</tspan><tspan font-size="7.00" dy="3.00">1</tspan></text>
+<text x="144.10" y="159.85" text-anchor="middle"><tspan font-size="10.00">5: </tspan><tspan font-size="10.00">g</tspan><tspan font-size="7.00" dy="3.00">y</tspan><tspan font-size="7.00">1</tspan></text>
+<text x="290.09" y="159.85" text-anchor="middle"><tspan font-size="10.00">3: </tspan><tspan font-size="10.00">R</tspan><tspan font-size="7.00" dy="3.00">y</tspan><tspan font-size="7.00">1</tspan></text>
+<text x="475.02" y="153.60" text-anchor="middle"><tspan font-size="10.00">2:</tspan></text>
+<text x="475.02" y="166.10" text-anchor="middle"><tspan font-size="10.00">Discipline 1: y</tspan><tspan font-size="7.00" dy="3.00">1</tspan><tspan font-size="10.00" dy="-3.00"> = z</tspan><tspan font-size="7.00" dy="3.00">1</tspan><tspan font-size="7.00" dy="-7.00">2</tspan><tspan font-size="10.00" dy="4.00"> + z</tspan><tspan font-size="7.00" dy="3.00">2</tspan><tspan font-size="10.00" dy="-3.00"> + x − 0.2 y</tspan><tspan font-size="7.00" dy="3.00">2</tspan></text>
+<text x="800.85" y="159.85" text-anchor="middle"><tspan font-size="10.00">4: </tspan><tspan font-size="10.00">y</tspan><tspan font-size="7.00" dy="3.00">1</tspan></text>
+<text x="144.10" y="205.35" text-anchor="middle"><tspan font-size="10.00">5: </tspan><tspan font-size="10.00">g</tspan><tspan font-size="7.00" dy="3.00">y</tspan><tspan font-size="7.00">2</tspan></text>
+<text x="290.09" y="205.35" text-anchor="middle"><tspan font-size="10.00">3: </tspan><tspan font-size="10.00">R</tspan><tspan font-size="7.00" dy="3.00">y</tspan><tspan font-size="7.00">2</tspan></text>
+<text x="640.30" y="199.10" text-anchor="middle"><tspan font-size="10.00">2:</tspan></text>
+<text x="640.30" y="211.60" text-anchor="middle"><tspan font-size="10.00">Discipline 2: y</tspan><tspan font-size="7.00" dy="3.00">2</tspan><tspan font-size="10.00" dy="-3.00"> = √y</tspan><tspan font-size="7.00" dy="3.00">1</tspan><tspan font-size="10.00" dy="-3.00"> + z</tspan><tspan font-size="7.00" dy="3.00">1</tspan><tspan font-size="10.00" dy="-3.00"> + z</tspan><tspan font-size="7.00" dy="3.00">2</tspan></text>
+<text x="800.85" y="205.35" text-anchor="middle"><tspan font-size="10.00">4: </tspan><tspan font-size="10.00">y</tspan><tspan font-size="7.00" dy="3.00">2</tspan></text>
+<text x="144.10" y="250.85" text-anchor="middle"><tspan font-size="10.00">5: </tspan><tspan font-size="10.00">f</tspan><tspan font-size="7.00" dy="3.00">total</tspan></text>
+<text x="800.85" y="244.60" text-anchor="middle"><tspan font-size="10.00">4:</tspan></text>
+<text x="800.85" y="257.10" text-anchor="middle"><tspan font-size="10.00">Objective: Σ x</tspan><tspan font-size="7.00" dy="-4.00">2</tspan><tspan font-size="10.00" dy="4.00"> + z</tspan><tspan font-size="7.00" dy="3.00">2</tspan><tspan font-size="10.00" dy="-3.00"> + y</tspan><tspan font-size="7.00" dy="3.00">1</tspan><tspan font-size="10.00" dy="-3.00"> + exp(−y</tspan><tspan font-size="7.00" dy="3.00">2</tspan><tspan font-size="10.00" dy="-3.00">)</tspan></text>
+<text x="144.10" y="296.35" text-anchor="middle"><tspan font-size="10.00">5: </tspan><tspan font-size="10.00">g</tspan><tspan font-size="7.00" dy="3.00">Δz</tspan><tspan font-size="7.00">1</tspan></text>
+<text x="968.49" y="290.10" text-anchor="middle"><tspan font-size="10.00">4:</tspan></text>
+<text x="968.49" y="302.60" text-anchor="middle"><tspan font-size="10.00">Link: z</tspan><tspan font-size="7.00" dy="3.00">1</tspan><tspan font-size="10.00" dy="-3.00"> change between stations</tspan></text>
+</g></svg>

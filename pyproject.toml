@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tacitax"
+version = "0.1.0"
+description = "Implicit derivatives and sparsity through JAX solvers"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = ["jax>=0.11,<0.12", "numpy", "scipy", "asdex>=0.5.2"]
+
+[project.optional-dependencies]
+test = ["pytest", "optimistix>=0.1"]
+examples = ["optimistix>=0.1", "unopy>=0.5"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tacitax"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64"]
+
+[tool.pixi.dependencies]
+python = "3.13.*"
+
+[tool.pixi.pypi-dependencies]
+tacitax = { path = ".", editable = true, extras = ["test"] }
+
+# The oldest supported asdex.
+[tool.pixi.feature.asdex05.pypi-dependencies]
+asdex = "==0.5.2"
+
+[tool.pixi.feature.asdex1.pypi-dependencies]
+asdex = ">=1.0"
+
+[tool.pixi.feature.examples.pypi-dependencies]
+unopy = ">=0.5"
+
+[tool.pixi.feature.examples.tasks]
+sellar = "python examples/sellar/sellar.py"
+
+[tool.pixi.environments]
+default = ["asdex1"]
+asdex05 = ["asdex05"]
+examples = ["asdex1", "examples"]
+
+[tool.pixi.tasks]
+test = "pytest"
