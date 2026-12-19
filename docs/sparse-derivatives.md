@@ -16,8 +16,6 @@ import jax
 import jax.numpy as jnp
 from tacitax import hessian, implicit, jacobian, jacobian_sparsity
 
-jax.config.update("jax_enable_x64", True)
-
 
 def residual(u, x):
     return jnp.array([4 * u[0] + u[1] - x[0], u[0] + 5 * u[1] + u[1] ** 3 - x[1]])
@@ -38,17 +36,19 @@ def constraints(x):
     return (u[:-1, 0] - u[1:, 1]) * x[:49]
 
 
-x = jnp.linspace(0.1, 1.0, 100)
+with jax.enable_x64(True):
+    x = jnp.linspace(0.1, 1.0, 100)
 ```
 
 ## Jacobians
 
 ```python
-pattern = jacobian_sparsity(constraints, x)
-pattern.shape  # => (49, 100)
+with jax.enable_x64(True):
+    pattern = jacobian_sparsity(constraints, x)
+    pattern.shape  # => (49, 100)
 
-jac = jax.jit(jacobian(constraints, x, sparsity=pattern))
-jac(x).shape  # => (49, 100)
+    jac = jax.jit(jacobian(constraints, x, sparsity=pattern))
+    jac(x).shape  # => (49, 100)
 ```
 
 The example `x` supplies only shapes and data types. Detection runs once, when `jacobian` is
@@ -68,9 +68,10 @@ def lagrangian(x, sigma, lam):
     return sigma * (x**2).sum() + lam @ constraints(x)
 
 
-lam = jnp.ones(49)
-hess = jax.jit(hessian(lagrangian, x, 1.0, lam))
-hess(x, 1.0, 2 * lam).shape  # => (100, 100)
+with jax.enable_x64(True):
+    lam = jnp.ones(49)
+    hess = jax.jit(hessian(lagrangian, x, 1.0, lam))
+    hess(x, 1.0, 2 * lam).shape  # => (100, 100)
 ```
 
 A solve that is linear in its inputs adds no curvature of its own.
@@ -88,8 +89,9 @@ def scaled(x, scale):
     return scale * constraints(x)
 
 
-jac = jax.jit(jacobian(scaled, x, 0.0))
-bool(jnp.allclose(jac(x, 3.0).todense(), 3.0 * jax.jacfwd(constraints)(x)))  # => True
+with jax.enable_x64(True):
+    jac = jax.jit(jacobian(scaled, x, 0.0))
+    bool(jnp.allclose(jac(x, 3.0).todense(), 3.0 * jax.jacfwd(constraints)(x)))  # => True
 ```
 
 The pattern holds for every value of the floating-point arguments, even though the example
@@ -102,10 +104,11 @@ example values. If you change one, build the function again.
 `jax.experimental.sparse.BCOO` matrix holding only the pattern's entries:
 
 ```python
-jac = jax.jit(jacobian(constraints, x))
-J = jac(x)
-rows, cols = J.indices.T
-J.data.shape == rows.shape  # => True
+with jax.enable_x64(True):
+    jac = jax.jit(jacobian(constraints, x))
+    J = jac(x)
+    rows, cols = J.indices.T
+    J.data.shape == rows.shape  # => True
 ```
 
 The entries come in the same order on every call, so you can read `rows` and `cols` once and
@@ -122,7 +125,8 @@ entries it multiplies, and the pattern is then wrong for any other value:
 
 ```python
 scale = 0.0
-jacobian_sparsity(lambda x: scale * x, x).nnz  # => 0
+with jax.enable_x64(True):
+    jacobian_sparsity(lambda x: scale * x, x).nnz  # => 0
 ```
 
 Pass such values as [arguments](#parameters) instead, which avoids the problem.
@@ -145,9 +149,10 @@ def smooth_round(x):
 smooth_round.defjvp(lambda primals, tangents: (smooth_round(*primals), tangents[0]))
 
 rounded = implicit(lambda x: smooth_round(x) / 2, lambda u, x: 2 * u - smooth_round(x))
-y = jnp.array([0.2, 1.7])
-jax.jacfwd(rounded)(y).tolist()  # => [[0.5, 0.0], [0.0, 0.5]]
-jacobian(rounded, y)(y).todense().tolist()  # => [[0.0, 0.0], [0.0, 0.0]]
+with jax.enable_x64(True):
+    y = jnp.array([0.2, 1.7])
+    jax.jacfwd(rounded)(y).tolist()  # => [[0.5, 0.0], [0.0, 0.5]]
+    jacobian(rounded, y)(y).todense().tolist()  # => [[0.0, 0.0], [0.0, 0.0]]
 ```
 
 Rules that only compute the true derivative in a better way are safe, because the function's
@@ -157,7 +162,8 @@ handles their rule itself.
 If you use a custom rule you are unsure of, compare with a dense derivative at a typical point:
 
 ```python
-bool(jnp.allclose(jacobian(constraints, x)(x).todense(), jax.jacfwd(constraints)(x)))  # => True
+with jax.enable_x64(True):
+    bool(jnp.allclose(jacobian(constraints, x)(x).todense(), jax.jacfwd(constraints)(x)))  # => True
 ```
 
 If they differ, pass the correct pattern yourself with `sparsity`:
@@ -165,8 +171,9 @@ If they differ, pass the correct pattern yourself with `sparsity`:
 ```python
 from asdex import SparsityPattern
 
-pattern = SparsityPattern.from_coo([0, 1], [0, 1], (2, 2))
-jacobian(rounded, y, sparsity=pattern)(y).todense().tolist()  # => [[0.5, 0.0], [0.0, 0.5]]
+with jax.enable_x64(True):
+    pattern = SparsityPattern.from_coo([0, 1], [0, 1], (2, 2))
+    jacobian(rounded, y, sparsity=pattern)(y).todense().tolist()  # => [[0.5, 0.0], [0.0, 0.5]]
 ```
 
 This is [asdex issue 194](https://github.com/adrhill/asdex/issues/194).

@@ -35,8 +35,6 @@ except ImportError as error:
         "The Sellar example needs optimistix and unopy: pip install optimistix 'unopy>=0.5'"
     ) from error
 
-jax.config.update("jax_enable_x64", True)
-
 Z1_STEP = 0.05  # Largest change of z1 between neighbors.
 
 
@@ -105,58 +103,62 @@ VERSIONS = {"sparse": sparse_derivatives, "dense": dense_derivatives}
 
 def optimize(build, stations):
     """Solve the chain. Returns the design and a dictionary of results."""
-    n, m = 3 * stations, 3 * stations - 1
-    v0 = np.tile([5.0, 2.0, 1.0], stations)
-    lower, upper = np.tile([-10.0, 0.0, 0.0], stations), np.full(n, 10.0)
-    y1_min = 3.16 * (1 + 0.3 * np.sin(2 * np.pi * np.arange(stations) / 10))
-    c_lower = np.concatenate([y1_min, np.full(stations, -np.inf), np.full(stations - 1, -Z1_STEP)])
-    c_upper = np.concatenate(
-        [np.full(stations, np.inf), np.full(stations, 24.0), np.full(stations - 1, Z1_STEP)]
-    )
+    # Uno calls the functions below from inside this block, so they all use 64-bit numbers.
+    with jax.enable_x64(True):
+        n, m = 3 * stations, 3 * stations - 1
+        v0 = np.tile([5.0, 2.0, 1.0], stations)
+        lower, upper = np.tile([-10.0, 0.0, 0.0], stations), np.full(n, 10.0)
+        y1_min = 3.16 * (1 + 0.3 * np.sin(2 * np.pi * np.arange(stations) / 10))
+        c_lower = np.concatenate(
+            [y1_min, np.full(stations, -np.inf), np.full(stations - 1, -Z1_STEP)]
+        )
+        c_upper = np.concatenate(
+            [np.full(stations, np.inf), np.full(stations, 24.0), np.full(stations - 1, Z1_STEP)]
+        )
 
-    start = time.perf_counter()
-    functions, (jac_rc, jac), (hess_rc, hess) = build(jnp.asarray(v0), m)
-    objective, constraints = map(jax.jit, functions)
-    gradient = jax.jit(jax.grad(functions[0]))
-    # Compile everything now, so that the optimization is timed on its own. The types must match
-    # what Uno passes, or JAX compiles again.
-    hess(v0, np.array(1.0), np.ones(m)).block_until_ready()
-    for fn in (objective, constraints, gradient, jac):
-        fn(v0).block_until_ready()
-    setup = time.perf_counter() - start
+        start = time.perf_counter()
+        functions, (jac_rc, jac), (hess_rc, hess) = build(jnp.asarray(v0), m)
+        objective, constraints = map(jax.jit, functions)
+        gradient = jax.jit(jax.grad(functions[0]))
+        # Compile everything now, so that the optimization is timed on its own. The types must
+        # match what Uno passes, or JAX compiles again.
+        hess(v0, np.array(1.0), np.ones(m)).block_until_ready()
+        for fn in (objective, constraints, gradient, jac):
+            fn(v0).block_until_ready()
+        setup = time.perf_counter() - start
 
-    def fill(fn):
-        def callback(*args):
-            *inputs, out, _context = args
-            out[:] = np.asarray(fn(*map(np.array, inputs)))
+        def fill(fn):
+            def callback(*args):
+                *inputs, out, _context = args
+                out[:] = np.asarray(fn(*map(np.array, inputs)))
 
-        return callback
+            return callback
 
-    model = unopy.Model(unopy.PROBLEM_NONLINEAR, n, lower, upper)
-    model.set_objective(
-        unopy.MINIMIZE, lambda v, _context: float(objective(np.array(v))), fill(gradient)
-    )
-    model.set_constraints(
-        m, fill(constraints), c_lower, c_upper, jac_rc[0].size, *jac_rc, fill(jac)
-    )
-    model.set_lagrangian_sign_convention(unopy.MULTIPLIER_POSITIVE)
-    model.set_lagrangian_hessian(hess_rc[0].size, unopy.LOWER_TRIANGLE, *hess_rc, fill(hess))
-    model.set_initial_primal_iterate(v0)
-    solver = unopy.UnoSolver()
-    solver.set_preset("ipopt")
-    solver.set_option("logger", "SILENT")
+        model = unopy.Model(unopy.PROBLEM_NONLINEAR, n, lower, upper)
+        model.set_objective(
+            unopy.MINIMIZE, lambda v, _context: float(objective(np.array(v))), fill(gradient)
+        )
+        model.set_constraints(
+            m, fill(constraints), c_lower, c_upper, jac_rc[0].size, *jac_rc, fill(jac)
+        )
+        model.set_lagrangian_sign_convention(unopy.MULTIPLIER_POSITIVE)
+        model.set_lagrangian_hessian(hess_rc[0].size, unopy.LOWER_TRIANGLE, *hess_rc, fill(hess))
+        model.set_initial_primal_iterate(v0)
+        solver = unopy.UnoSolver()
+        solver.set_preset("ipopt")
+        solver.set_option("logger", "SILENT")
 
-    start = time.perf_counter()
-    result = solver.optimize(model)
-    return np.array(result.primal_solution)[:n], {
-        "objective": float(result.solution_objective),
-        "optimal": result.solution_status == unopy.SolutionStatus.FEASIBLE_KKT_POINT,
-        "iterations": result.number_iterations,
-        "jacobian": jac_rc[0].size,
-        "hessian": hess_rc[0].size,
-        "setup": setup,
-        "solve": time.perf_counter() - start,
-    }
+        start = time.perf_counter()
+        result = solver.optimize(model)
+        return np.array(result.primal_solution)[:n], {
+            "objective": float(result.solution_objective),
+            "optimal": result.solution_status == unopy.SolutionStatus.FEASIBLE_KKT_POINT,
+            "iterations": result.number_iterations,
+            "jacobian": jac_rc[0].size,
+            "hessian": hess_rc[0].size,
+            "setup": setup,
+            "solve": time.perf_counter() - start,
+        }
 
 
 def main(argv=None):

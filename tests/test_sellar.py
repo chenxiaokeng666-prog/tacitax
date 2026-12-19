@@ -1,5 +1,6 @@
 """Check the Sellar example, where unopy is installed."""
 
+import jax
 import numpy as np
 import pytest
 
@@ -33,3 +34,10 @@ def test_command_line(capsys):
     assert "sparse" in out and "dense" not in out
     with pytest.raises(SystemExit):
         sellar.main(["0"])
+
+
+def test_uses_double_precision_without_changing_the_global_setting():
+    with jax.enable_x64(False):
+        _, result = sellar.optimize(sellar.sparse_derivatives, 1)
+        assert not jax.config.jax_enable_x64
+    np.testing.assert_allclose(result["objective"], 3.183394, atol=1e-6)
