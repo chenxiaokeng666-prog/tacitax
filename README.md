@@ -113,7 +113,7 @@ Start with the [introduction](docs/index.md), which covers installation.
 - [Implicit solves](docs/implicit-solves.md)
 - [Sparse derivatives](docs/sparse-derivatives.md)
 - [Solvers](docs/solvers.md)
-- [Nonlinear programs](docs/nonlinear-programs.md)
+- [Optimization](docs/optimization.md)
 - [How it works](docs/how-it-works.md)
 - [API reference](docs/api.md)
 

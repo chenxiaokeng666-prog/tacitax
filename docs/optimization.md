@@ -1,4 +1,4 @@
-# Nonlinear programs
+# Optimization
 
 Optimizers such as IPOPT and Uno accept sparse constraint Jacobians and sparse Lagrangian
 Hessians. This page builds both for a small optimal control problem whose time steps are

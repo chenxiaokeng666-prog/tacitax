@@ -106,6 +106,6 @@ The Jacobian has 200 columns but takes only two products to compute.
   linear solvers.
 - [Sparse derivatives](sparse-derivatives.md): Jacobians, Hessians and their patterns.
 - [Solvers](solvers.md): using optimistix, block Gauss-Seidel and relaxation.
-- [Nonlinear programs](nonlinear-programs.md): supplying derivatives to IPOPT and similar.
+- [Optimization](optimization.md): supplying derivatives to IPOPT and similar.
 - [How it works](how-it-works.md): the mathematics, and what the patterns guarantee.
 - [API reference](api.md)
