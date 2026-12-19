@@ -159,14 +159,6 @@ def optimize(build, stations):
     }
 
 
-def positive(text):
-    """Parse a number of stations."""
-    value = int(text)
-    if value < 1:
-        raise argparse.ArgumentTypeError("must be at least 1")
-    return value
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="python -m tacitax.examples.sellar",
@@ -175,7 +167,7 @@ def main(argv=None):
     parser.add_argument(
         "stations",
         nargs="*",
-        type=positive,
+        type=int,
         default=[1, 10, 100, 300],
         help="numbers of stations to run (default: 1 10 100 300). The dense version takes far "
         "more time and memory beyond a few hundred",
@@ -184,6 +176,8 @@ def main(argv=None):
         "--only", choices=VERSIONS, help="run one version: sparse uses tacitax, dense does not"
     )
     args = parser.parse_args(argv)
+    if min(args.stations) < 1:
+        parser.error("the number of stations must be at least 1")
     versions = [args.only] if args.only else list(VERSIONS)
 
     # One station has no sparsity to find, and asdex would say so.
