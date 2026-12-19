@@ -73,13 +73,19 @@ optimistix differentiates implicitly by itself. Wrapping it adds the sparsity. S
 variables, linked to its neighbors by a constraint. Both versions use the same optimistix
 solver and exact first and second derivatives. "Without" uses JAX's own dense derivatives.
 
-![XDSM of the optimization: Uno sends the design variables to a Newton solver around the two Sellar disciplines, then to the objective and the link between stations, which return the objective and constraints.](docs/images/sellar_xdsm.svg)
+Each station solves its own two coupled disciplines. Newton's method adjusts $y_1$ and $y_2$
+until both residuals are zero, and `tacitax` wraps that loop:
 
-This diagram is an [XDSM](https://github.com/mdolab/pyXDSM). Blocks on
-the diagonal run in the numbered order, and the gray lines show the data passed between them.
-Uno chooses the design variables $z_1$, $z_2$ and $x$ (drawn as $x_{z1}$, $x_{z2}$ and $x_x$).
-Newton drives the residuals $R$ of the two disciplines to zero at every station, and Uno gets
-back the total objective $f$ and the constraints $g$. `tacitax` wraps the Newton loop.
+![XDSM of one station: Newton sends y1 and y2 to two disciplines, which return residuals. The converged values go to the objective.](docs/images/sellar_station.svg)
+
+The optimizer sees a chain of these. The stations don't feed each other, so all the solves run
+at once under `vmap`. Only the link, a limit on how much $z_1$ changes between neighbors, ties
+them together. That is why the derivatives are sparse:
+
+![XDSM of the chain: Uno sends each station its own design variables. Each station returns its constraints and its share of the objective, and a separate link compares z1 between neighbors.](docs/images/sellar_chain.svg)
+
+These diagrams are [XDSMs](https://github.com/mdolab/pyXDSM). Blocks are on the diagonal. Data
+enters a block from above or below and leaves it to the left or right.
 
 | Stations | Variables | Jacobian + Hessian entries, without | With | Solve time, without | With |
 |---|---|---|---|---|---|

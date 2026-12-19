@@ -129,7 +129,7 @@ Uno's Python interface, `unopy`, needs the same pieces, passed as functions.
 [`tacitax.examples.sellar`](../src/tacitax/examples/sellar.py) uses it, and compares the result with JAX's
 dense derivatives.
 
-![XDSM of the Sellar chain optimization.](images/sellar_xdsm.svg)
+![XDSM of the chain: each station is an independent solve, and a link constraint compares neighbors.](images/sellar_chain.svg)
 
 ## Practical notes
 
