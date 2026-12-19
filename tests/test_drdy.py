@@ -42,13 +42,12 @@ def gmres(a, b):
 
 
 colored = jacobian(residual, X, X, 1.0)
-sparse = jacobian(residual, X, X, 1.0, output_format="bcoo")
 plain = implicit(solve, residual)
 VARIANTS = {
     "analytic": implicit(solve, residual, drdy=analytic),
     "colored": implicit(solve, residual, drdy=colored),
     "tridiagonal": implicit(solve, residual, drdy=analytic, linear_solver=thomas),
-    "sparse": implicit(solve, residual, drdy=sparse, linear_solver=gmres),
+    "sparse": implicit(solve, residual, drdy=colored, linear_solver=gmres),
 }
 
 
@@ -80,7 +79,7 @@ def test_vmap_and_sparsity(name):
     pattern = jacobian_sparsity(fn, x)
     assert pattern.nnz == 3 * N**2
     np.testing.assert_allclose(
-        jacobian(fn, x, sparsity=pattern)(x)[:N, :N], jax.jacfwd(plain)(X, 1.3), atol=1e-10
+        jacobian(fn, x, sparsity=pattern)(x).todense()[:N, :N], jax.jacfwd(plain)(X, 1.3), atol=1e-10
     )
 
 

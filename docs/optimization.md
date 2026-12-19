@@ -1,4 +1,4 @@
-# Nonlinear programs
+# Optimization
 
 Optimizers such as IPOPT and Uno accept sparse constraint Jacobians and sparse Lagrangian
 Hessians. This page builds both for a small optimal control problem whose time steps are
@@ -14,8 +14,6 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 from tacitax import hessian, implicit, jacobian
-
-jax.config.update("jax_enable_x64", True)
 
 N = 20
 H = 1.0 / N
@@ -56,16 +54,17 @@ def lagrangian(x, sigma, lam):
 ## The derivatives
 
 ```python
-x0 = jnp.concatenate([jnp.linspace(1.0, 0.2, N), jnp.zeros(N)])
-lam0 = jnp.ones(N)
+with jax.enable_x64(True):
+    x0 = jnp.concatenate([jnp.linspace(1.0, 0.2, N), jnp.zeros(N)])
+    lam0 = jnp.ones(N)
 
-grad = jax.jit(jax.grad(objective))
-cons = jax.jit(constraints)
-jac = jax.jit(jacobian(constraints, x0, output_format="bcoo"))
-hess = jax.jit(hessian(lagrangian, x0, 1.0, lam0, output_format="bcoo", tril=True))
+    grad = jax.jit(jax.grad(objective))
+    cons = jax.jit(constraints)
+    jac = jax.jit(jacobian(constraints, x0))
+    hess = jax.jit(hessian(lagrangian, x0, 1.0, lam0, tril=True))
 
-jac(x0).nse  # => 59
-hess(x0, 1.0, lam0).nse  # => 60
+    jac(x0).nse  # => 59
+    hess(x0, 1.0, lam0).nse  # => 60
 ```
 
 The Jacobian has 59 nonzeros out of 800 entries. The Hessian's lower triangle has 60 out of
@@ -111,16 +110,18 @@ lower = np.full(2 * N, -10.0)
 upper = np.full(2 * N, 10.0)
 lower[0] = upper[0] = 1.0
 
-nlp = cyipopt.Problem(
-    n=2 * N,
-    m=N,
-    problem_obj=Control(),
-    lb=lower,
-    ub=upper,
-    cl=np.zeros(N),
-    cu=np.zeros(N),
-)
-x, info = nlp.solve(np.asarray(x0))
+# Creating the problem and solving it both call the methods above.
+with jax.enable_x64(True):
+    nlp = cyipopt.Problem(
+        n=2 * N,
+        m=N,
+        problem_obj=Control(),
+        lb=lower,
+        ub=upper,
+        cl=np.zeros(N),
+        cu=np.zeros(N),
+    )
+    x, info = nlp.solve(np.asarray(x0))
 ```
 
 ## Using Uno

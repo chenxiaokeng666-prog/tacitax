@@ -8,8 +8,6 @@ import jax
 import jax.numpy as jnp
 from tacitax import implicit
 
-jax.config.update("jax_enable_x64", True)
-
 
 def residual(u, x, p):
     return p * u + u**3 - x
@@ -23,8 +21,9 @@ def solve(x, p):
 
 
 f = implicit(solve, residual)
-x = jnp.linspace(0.1, 1.0, 4)
-jax.grad(lambda p: f(x, p).sum())(2.0).shape  # => ()
+with jax.enable_x64(True):
+    x = jnp.linspace(0.1, 1.0, 4)
+    jax.grad(lambda p: f(x, p).sum())(2.0).shape  # => ()
 ```
 
 ## The rules
@@ -44,7 +43,8 @@ arguments are allowed, and have no derivative.
 
 ## Pass parameters, don't capture them
 
-This fails when differentiated with respect to `p`, because `implicit` cannot see it:
+**Don't do this.** Here `p` is captured from the surrounding function. `implicit` cannot see it,
+so differentiating with respect to `p` fails:
 
 ```python
 def captured(p):
@@ -52,11 +52,29 @@ def captured(p):
     return g(x).sum()
 
 
-try:
-    jax.grad(captured)(2.0)
-except jax.errors.UnexpectedTracerError:
-    print("p must be an argument")
+with jax.enable_x64(True):
+    try:
+        jax.grad(captured)(2.0)
+    except jax.errors.UnexpectedTracerError:
+        print("p must be an argument")
 ```
+
+**Do this instead.** Make `p` an argument of both the solver and the residual, and pass it in the
+call:
+
+```python
+def passed(p):
+    g = implicit(lambda x, p: solve(x, p), lambda u, x, p: residual(u, x, p))
+    return g(x, p).sum()
+
+
+with jax.enable_x64(True):
+    slope = (passed(2.0 + 1e-6) - passed(2.0 - 1e-6)) / 2e-6
+    bool(jnp.allclose(jax.grad(passed)(2.0), slope))  # => True
+```
+
+The lambdas are only there to show the difference. `solve` and `residual` already take `p`, so
+`implicit(solve, residual)` is the same.
 
 Constants that you never differentiate with respect to may be captured.
 
@@ -80,17 +98,19 @@ def solve_checked(x, p):
 
 
 g = implicit(solve_checked, residual, has_aux=True)
-u, aux = jax.jit(g)(x, 2.0)
-bool(aux["converged"])  # => True
+with jax.enable_x64(True):
+    u, aux = jax.jit(g)(x, 2.0)
+    bool(aux["converged"])  # => True
 ```
 
 Under `vmap` there is one flag per solve. Compiled code cannot raise an exception based on a
 value, so check the flag after the call returns:
 
 ```python
-u, aux = jax.vmap(g, (0, None))(x.reshape(2, 2), 2.0)
-if not aux["converged"].all():
-    raise RuntimeError("some solves did not converge")
+with jax.enable_x64(True):
+    u, aux = jax.vmap(g, (0, None))(x.reshape(2, 2), 2.0)
+    if not aux["converged"].all():
+        raise RuntimeError("some solves did not converge")
 ```
 
 `aux` is never differentiated: its tangents are zero, even for floating-point entries.
@@ -98,8 +118,9 @@ if not aux["converged"].all():
 When computing a Jacobian directly, use JAX's own `has_aux`:
 
 ```python
-jac, aux = jax.jacfwd(g, has_aux=True)(x, 2.0)
-jac.shape  # => (4, 4)
+with jax.enable_x64(True):
+    jac, aux = jax.jacfwd(g, has_aux=True)(x, 2.0)
+    jac.shape  # => (4, 4)
 ```
 
 ## Starting guesses
@@ -116,7 +137,8 @@ def solve_from(x, p, guess):
 
 
 warm = implicit(solve_from, lambda u, x, p, guess: residual(u, x, p))
-bool((jax.jacfwd(warm, argnums=2)(x, 2.0, x) == 0).all())  # => True
+with jax.enable_x64(True):
+    bool((jax.jacfwd(warm, argnums=2)(x, 2.0, x) == 0).all())  # => True
 ```
 
 ## Many small solves
@@ -138,7 +160,8 @@ def gmres(matvec, b):
 
 
 large = implicit(solve, residual, linear_solver=gmres)
-bool(jnp.allclose(jax.jacrev(large)(x, 2.0), jax.jacrev(f)(x, 2.0)))  # => True
+with jax.enable_x64(True):
+    bool(jnp.allclose(jax.jacrev(large)(x, 2.0), jax.jacrev(f)(x, 2.0)))  # => True
 ```
 
 This affects derivatives only. How `solve` does its own linear algebra is up to you.
@@ -155,7 +178,8 @@ def drdy(u, x, p):
 
 
 analytic = implicit(solve, residual, drdy=drdy)
-bool(jnp.allclose(jax.jacrev(analytic)(x, 2.0), jax.jacrev(f)(x, 2.0)))  # => True
+with jax.enable_x64(True):
+    bool(jnp.allclose(jax.jacrev(analytic)(x, 2.0), jax.jacrev(f)(x, 2.0)))  # => True
 ```
 
 If the matrix is sparse, `jacobian` can build `drdy` for you, with one product per color:
@@ -163,8 +187,9 @@ If the matrix is sparse, `jacobian` can build `drdy` for you, with one product p
 ```python
 from tacitax import jacobian
 
-colored = implicit(solve, residual, drdy=jacobian(residual, x, x, 2.0))
-bool(jnp.allclose(jax.jacrev(colored)(x, 2.0), jax.jacrev(f)(x, 2.0)))  # => True
+with jax.enable_x64(True):
+    colored = implicit(solve, residual, drdy=jacobian(residual, x, x, 2.0))
+    bool(jnp.allclose(jax.jacrev(colored)(x, 2.0), jax.jacrev(f)(x, 2.0)))  # => True
 ```
 
 Combined with `linear_solver`, the solver receives your matrix in place of the matrix-vector
@@ -176,10 +201,12 @@ def diagonal_solve(A, b):
 
 
 fast = implicit(solve, residual, drdy=drdy, linear_solver=diagonal_solve)
-bool(jnp.allclose(jax.jacrev(fast)(x, 2.0), jax.jacrev(f)(x, 2.0)))  # => True
+with jax.enable_x64(True):
+    bool(jnp.allclose(jax.jacrev(fast)(x, 2.0), jax.jacrev(f)(x, 2.0)))  # => True
 ```
 
-The matrix may then be anything with `shape`, `@` and `.T`, such as a `BCOO` matrix.
+The matrix may then be anything with `shape`, `@` and `.T`. With `drdy=jacobian(...)`, the solver
+receives a sparse `BCOO` matrix.
 
 ### Forward or reverse?
 
@@ -200,9 +227,10 @@ def solve_balance(x):
     return jax.lax.fori_loop(0, 15, step, x / 3)
 
 
-y = jnp.linspace(0.1, 1.0, 30)
-h = implicit(solve_balance, balance, drdy=jacobian(balance, y, y))
-jax.jacrev(h)(y).shape  # => (30, 30)
+with jax.enable_x64(True):
+    y = jnp.linspace(0.1, 1.0, 30)
+    h = implicit(solve_balance, balance, drdy=jacobian(balance, y, y))
+    jax.jacrev(h)(y).shape  # => (30, 30)
 ```
 
 Here reverse needs 2 products and forward needs 30. To use reverse without coloring, pass
@@ -230,7 +258,8 @@ reverse_only.defvjp(
 )
 
 k = implicit(solve_balance, reverse_only, drdy=jax.jacrev(reverse_only))
-bool(jnp.allclose(jax.jacrev(k)(y), jax.jacrev(h)(y)))  # => True
+with jax.enable_x64(True):
+    bool(jnp.allclose(jax.jacrev(k)(y), jax.jacrev(h)(y)))  # => True
 ```
 
 If you can, define the rule with `jax.custom_jvp` instead. It supports both modes and needs no

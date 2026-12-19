@@ -31,20 +31,33 @@ It needs Python 3.12 or later and JAX 0.11. JAX 0.12 is excluded until asdex sup
 a GPU, also install the CUDA build of JAX, for example `pip install "jax[cuda12]<0.12"`. On
 Windows, do this inside WSL2.
 
-Enable double precision before creating any arrays. Tight solver tolerances need it.
+## Double precision
+
+Tight solver tolerances need 64-bit numbers, and JAX uses 32-bit by default. Turn them on with a
+context manager, which leaves other code in the same program alone:
 
 ```python
 import jax
+import jax.numpy as jnp
 
-jax.config.update("jax_enable_x64", True)
+with jax.enable_x64(True):
+    jnp.ones(3).dtype.name  # => "float64"
+
+jnp.ones(3).dtype.name  # => "float32"
 ```
+
+**Keep the calls inside the block too**, not only the code that builds the functions. A compiled
+function called outside it runs in 32-bit, even if it was built inside. JAX may only warn about
+it, or may stop with an error about mismatched types. Functions can be defined anywhere.
+
+If the whole program should use 64-bit numbers, `jax.config.update("jax_enable_x64", True)` at
+the start does that instead.
 
 ## A first example
 
 Write the residual, and a solver that drives it to zero:
 
 ```python
-import jax.numpy as jnp
 from tacitax import implicit, jacobian, jacobian_sparsity
 
 
@@ -65,7 +78,8 @@ f = implicit(solve, residual)
 `f` is called like `solve`, and can be differentiated, jitted and vmapped:
 
 ```python
-jax.jacrev(f)(jnp.array([0.3, 0.8])).shape  # => (2, 2)
+with jax.enable_x64(True):
+    jax.jacrev(f)(jnp.array([0.3, 0.8])).shape  # => (2, 2)
 ```
 
 Now use it inside a larger function. Here 100 solves share nothing, so the Jacobian is block
@@ -76,11 +90,12 @@ def many(x):
     return jax.vmap(f)(x.reshape(100, 2)).ravel()
 
 
-x = jnp.linspace(0.0, 1.0, 200)
-jacobian_sparsity(many, x).nnz  # => 400
+with jax.enable_x64(True):
+    x = jnp.linspace(0.0, 1.0, 200)
+    jacobian_sparsity(many, x).nnz  # => 400
 
-jac = jax.jit(jacobian(many, x, output_format="bcoo"))
-jac(x).shape  # => (200, 200)
+    jac = jax.jit(jacobian(many, x))
+    jac(x).shape  # => (200, 200)
 ```
 
 The Jacobian has 200 columns but takes only two products to compute.
@@ -91,6 +106,6 @@ The Jacobian has 200 columns but takes only two products to compute.
   linear solvers.
 - [Sparse derivatives](sparse-derivatives.md): Jacobians, Hessians and their patterns.
 - [Solvers](solvers.md): using optimistix, block Gauss-Seidel and relaxation.
-- [Nonlinear programs](nonlinear-programs.md): supplying derivatives to IPOPT and similar.
+- [Optimization](optimization.md): supplying derivatives to IPOPT and similar.
 - [How it works](how-it-works.md): the mathematics, and what the patterns guarantee.
 - [API reference](api.md)

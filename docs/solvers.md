@@ -15,9 +15,8 @@ import jax.numpy as jnp
 import optimistix as optx
 from tacitax import implicit, jacobian_sparsity
 
-jax.config.update("jax_enable_x64", True)
-
-M = jnp.array([[4.0, 1.0, 0.5], [1.0, 5.0, 1.0], [0.2, 2.0, 6.0]])
+with jax.enable_x64(True):
+    M = jnp.array([[4.0, 1.0, 0.5], [1.0, 5.0, 1.0], [0.2, 2.0, 6.0]])
 
 
 def residual(u, x):
@@ -33,8 +32,9 @@ def solve(x):
 
 
 f = implicit(solve, residual, has_aux=True)
-u, aux = jax.vmap(f)(jnp.ones((4, 3)))
-bool(aux["converged"].all())  # => True
+with jax.enable_x64(True):
+    u, aux = jax.vmap(f)(jnp.ones((4, 3)))
+    bool(aux["converged"].all())  # => True
 ```
 
 Two details matter:
@@ -71,7 +71,8 @@ def solve_gs(x):
 
 
 gs = implicit(solve_gs, residual, has_aux=True)
-bool(jnp.allclose(gs(jnp.ones(3))[0], f(jnp.ones(3))[0]))  # => True
+with jax.enable_x64(True):
+    bool(jnp.allclose(gs(jnp.ones(3))[0], f(jnp.ones(3))[0]))  # => True
 ```
 
 Relaxation is the last line of the sweep. The derivatives and sparsity match Newton's, because
@@ -82,7 +83,8 @@ def many(x):
     return jax.vmap(gs)(x.reshape(4, 3))[0].ravel()
 
 
-jacobian_sparsity(many, jnp.ones(12)).nnz  # => 36
+with jax.enable_x64(True):
+    jacobian_sparsity(many, jnp.ones(12)).nnz  # => 36
 ```
 
 ## Nested solves

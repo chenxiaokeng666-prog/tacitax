@@ -208,7 +208,7 @@ def test_pattern_does_not_depend_on_multiplier_values():
 @pytest.mark.parametrize("mode", [None, "fwd_over_rev", "rev_over_fwd", "rev_over_rev"])
 def test_colored_hessian(mode):
     fn, x, lam = brachistochrone(6)
-    hess = jax.jit(hessian(fn, x, lam, mode=mode))
+    hess = jax.jit(hessian(fn, x, lam, mode=mode, output_format="dense"))
     for scale in (1.0, -2.0):
         expected = jax.hessian(fn)(x, scale * lam)
         np.testing.assert_allclose(hess(x, scale * lam), expected, atol=1e-9)
@@ -219,7 +219,7 @@ def test_bcoo_hessian_and_pytree_input():
         return (curved(p["a"]) * p["b"]).sum()
 
     p = {"a": jnp.array([0.3, 0.5, 0.7]), "b": jnp.array([1.0, 2.0, 3.0])}
-    result = jax.jit(hessian(fn, p, output_format="bcoo"))(p)
+    result = jax.jit(hessian(fn, p))(p)
     assert isinstance(result, BCOO)
     expected = jax.hessian(lambda z: fn({"a": z[:3], "b": z[3:]}))(
         jnp.concatenate([p["a"], p["b"]])

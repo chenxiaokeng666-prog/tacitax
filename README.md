@@ -14,8 +14,6 @@ import jax
 import jax.numpy as jnp
 from tacitax import implicit, jacobian
 
-jax.config.update("jax_enable_x64", True)
-
 
 def residual(u, x):
     return jnp.array([4 * u[0] + u[1] - jnp.sin(x[0]), u[0] + 5 * u[1] + u[1] ** 3 - x[1]])
@@ -35,9 +33,10 @@ def constraints(x):  # 100 independent solves
     return jax.vmap(f)(x.reshape(100, 2)).ravel()
 
 
-x = jnp.linspace(0.0, 1.0, 200)
-jac = jax.jit(jacobian(constraints, x, output_format="bcoo"))  # 2 products, not 200
-J = jac(x)
+with jax.enable_x64(True):
+    x = jnp.linspace(0.0, 1.0, 200)
+    jac = jax.jit(jacobian(constraints, x))  # 2 products, not 200
+    J = jac(x)
 ```
 
 ## Using Newton solvers from Optimistix
@@ -56,11 +55,12 @@ def solve_newton(x):
 
 
 g = implicit(solve_newton, residual, has_aux=True)
-u, converged = jax.vmap(g)(x.reshape(100, 2))
-bool(converged.all())  # => True
+with jax.enable_x64(True):
+    u, converged = jax.vmap(g)(x.reshape(100, 2))
+    bool(converged.all())  # => True
 
-jac = jax.jit(jacobian(lambda x: jax.vmap(g)(x.reshape(100, 2))[0].ravel(), x))
-jac(x).shape  # => (200, 200)
+    jac = jax.jit(jacobian(lambda x: jax.vmap(g)(x.reshape(100, 2))[0].ravel(), x))
+    jac(x).shape  # => (200, 200)
 ```
 
 optimistix differentiates implicitly by itself. Wrapping it adds the sparsity. See
@@ -113,7 +113,7 @@ Start with the [introduction](docs/index.md), which covers installation.
 - [Implicit solves](docs/implicit-solves.md)
 - [Sparse derivatives](docs/sparse-derivatives.md)
 - [Solvers](docs/solvers.md)
-- [Nonlinear programs](docs/nonlinear-programs.md)
+- [Optimization](docs/optimization.md)
 - [How it works](docs/how-it-works.md)
 - [API reference](docs/api.md)
 
