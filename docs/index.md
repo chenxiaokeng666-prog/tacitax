@@ -79,7 +79,7 @@ def many(x):
 x = jnp.linspace(0.0, 1.0, 200)
 jacobian_sparsity(many, x).nnz  # => 400
 
-jac = jax.jit(jacobian(many, x, output_format="bcoo"))
+jac = jax.jit(jacobian(many, x))
 jac(x).shape  # => (200, 200)
 ```
 

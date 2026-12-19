@@ -7,6 +7,7 @@ from typing import Any
 import jax
 import jax.numpy as jnp
 import numpy as np
+from jax.experimental.sparse import BCOO
 from jax.flatten_util import ravel_pytree
 
 # Name of the jitted region around each solve. Sparsity detection looks for it in
@@ -42,8 +43,8 @@ def implicit(
     drdy : callable, optional
         ``drdy(u, *args) -> A`` returning dR/du over the flattened residual and solution,
         to replace forward-mode AD of the residual. It must be exact: an approximation
-        gives wrong derivatives. ``A`` is a dense array or, with ``linear_solver``, anything
-        with ``shape``, ``@`` and ``.T``, such as a ``BCOO`` matrix. Second derivatives
+        gives wrong derivatives. ``A`` is a dense array or a ``BCOO`` matrix or, with
+        ``linear_solver``, anything with ``shape``, ``@`` and ``.T``. Second derivatives
         differentiate it. ``jacobian(residual, u, *args)`` builds one by coloring, in
         whichever mode needs fewer products.
     linear_solver : callable, optional
@@ -99,7 +100,10 @@ def implicit(
                 a = jnp.reshape(a, (1, 1))
             if a.shape != (b.size, b.size):
                 raise ValueError(f"drdy returned shape {a.shape}, expected {(b.size, b.size)}.")
-            du = _dense_solve(a, b) if linear_solver is None else _matrix_solve(linear_solver, a, b)
+            if linear_solver is not None:
+                du = _matrix_solve(linear_solver, a, b)
+            else:
+                du = _dense_solve(a.todense() if isinstance(a, BCOO) else a, b)
         elif linear_solver is None:
             du = _dense_solve(jax.jacfwd(r_of_u)(u_flat), b)
         else:

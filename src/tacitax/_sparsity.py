@@ -63,7 +63,7 @@ def jacobian(
     *args: Any,
     sparsity: asdex.SparsityPattern | None = None,
     mode: str | None = None,
-    output_format: str = "dense",
+    output_format: str = "bcoo",
 ) -> Callable[..., Any]:
     """
     Build a colored Jacobian function for ``fn``.
@@ -83,7 +83,7 @@ def jacobian(
     mode : {"fwd", "rev"}, optional
         Differentiation mode. By default the one needing fewer colors.
     output_format : str
-        ``"dense"`` or ``"bcoo"``.
+        ``"bcoo"`` (default) for a sparse ``BCOO`` matrix, or ``"dense"`` for an array.
 
     Returns
     -------
@@ -144,7 +144,7 @@ def hessian(
     *args: Any,
     sparsity: asdex.SparsityPattern | None = None,
     mode: str | None = None,
-    output_format: str = "dense",
+    output_format: str = "bcoo",
     tril: bool = False,
 ) -> Callable[..., Any]:
     """
@@ -165,7 +165,7 @@ def hessian(
     mode : {"fwd_over_rev", "rev_over_fwd", "rev_over_rev"}, optional
         How Hessian-vector products are formed.
     output_format : str
-        ``"dense"`` or ``"bcoo"``.
+        ``"bcoo"`` (default) for a sparse ``BCOO`` matrix, or ``"dense"`` for an array.
     tril : bool
         If True, return only the lower triangle and diagonal, as IPOPT expects. A BCOO
         result then stores only those entries.

@@ -89,7 +89,7 @@ def scaled(x, scale):
 
 
 jac = jax.jit(jacobian(scaled, x, 0.0))
-bool(jnp.allclose(jac(x, 3.0), 3.0 * jacobian(constraints, x)(x)))  # => True
+bool(jnp.allclose(jac(x, 3.0).todense(), 3.0 * jax.jacfwd(constraints)(x)))  # => True
 ```
 
 The pattern holds for every value of the floating-point arguments, even though the example
@@ -98,18 +98,22 @@ example values. If you change one, build the function again.
 
 ## Output formats
 
-`output_format="dense"`, the default, returns an ordinary array. `"bcoo"` returns a
+`output_format="bcoo"`, the default, returns a
 `jax.experimental.sparse.BCOO` matrix holding only the pattern's entries:
 
 ```python
-jac = jax.jit(jacobian(constraints, x, output_format="bcoo"))
+jac = jax.jit(jacobian(constraints, x))
 J = jac(x)
 rows, cols = J.indices.T
 J.data.shape == rows.shape  # => True
 ```
 
 The entries come in the same order on every call, so you can read `rows` and `cols` once and
-afterwards copy only `J.data`.
+afterwards copy only `J.data`. It multiplies vectors with `J @ v`, and `J.todense()` gives an
+ordinary array.
+
+Use `output_format="dense"` to get an ordinary array directly, which suits small problems and
+`jnp.linalg`. The number of products is the same.
 
 ## Captured values are part of the pattern
 
@@ -143,7 +147,7 @@ smooth_round.defjvp(lambda primals, tangents: (smooth_round(*primals), tangents[
 rounded = implicit(lambda x: smooth_round(x) / 2, lambda u, x: 2 * u - smooth_round(x))
 y = jnp.array([0.2, 1.7])
 jax.jacfwd(rounded)(y).tolist()  # => [[0.5, 0.0], [0.0, 0.5]]
-jacobian(rounded, y)(y).tolist()  # => [[0.0, 0.0], [0.0, 0.0]]
+jacobian(rounded, y)(y).todense().tolist()  # => [[0.0, 0.0], [0.0, 0.0]]
 ```
 
 Rules that only compute the true derivative in a better way are safe, because the function's
@@ -153,7 +157,7 @@ handles their rule itself.
 If you use a custom rule you are unsure of, compare with a dense derivative at a typical point:
 
 ```python
-bool(jnp.allclose(jacobian(constraints, x)(x), jax.jacfwd(constraints)(x)))  # => True
+bool(jnp.allclose(jacobian(constraints, x)(x).todense(), jax.jacfwd(constraints)(x)))  # => True
 ```
 
 If they differ, pass the correct pattern yourself with `sparsity`:
@@ -162,7 +166,7 @@ If they differ, pass the correct pattern yourself with `sparsity`:
 from asdex import SparsityPattern
 
 pattern = SparsityPattern.from_coo([0, 1], [0, 1], (2, 2))
-jacobian(rounded, y, sparsity=pattern)(y).tolist()  # => [[0.5, 0.0], [0.0, 0.5]]
+jacobian(rounded, y, sparsity=pattern)(y).todense().tolist()  # => [[0.5, 0.0], [0.0, 0.5]]
 ```
 
 This is [asdex issue 194](https://github.com/adrhill/asdex/issues/194).

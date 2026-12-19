@@ -179,7 +179,8 @@ fast = implicit(solve, residual, drdy=drdy, linear_solver=diagonal_solve)
 bool(jnp.allclose(jax.jacrev(fast)(x, 2.0), jax.jacrev(f)(x, 2.0)))  # => True
 ```
 
-The matrix may then be anything with `shape`, `@` and `.T`, such as a `BCOO` matrix.
+The matrix may then be anything with `shape`, `@` and `.T`. With `drdy=jacobian(...)`, the solver
+receives a sparse `BCOO` matrix.
 
 ### Forward or reverse?
 

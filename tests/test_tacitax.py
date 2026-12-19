@@ -181,7 +181,7 @@ def test_colored_jacobian(mode):
     exact = jax.jacfwd(constraint)(x)
     covered = dense_pattern(jacobian_sparsity(constraint, x))
     assert not (np.abs(np.asarray(exact)) > 1e-12)[~covered].any()
-    jac = jax.jit(jacobian(constraint, x, mode=mode))
+    jac = jax.jit(jacobian(constraint, x, mode=mode, output_format="dense"))
     np.testing.assert_allclose(jac(x), exact, atol=1e-11)
 
 
@@ -194,7 +194,7 @@ def test_jacobian_arguments():
     x = jnp.linspace(0.1, 1.5, 12)
     index = jnp.array([4, 0, 7])
     shift = {"b": jnp.zeros(9)}
-    jac = jax.jit(jacobian(scaled, x, jnp.zeros(9), shift, index))
+    jac = jax.jit(jacobian(scaled, x, jnp.zeros(9), shift, index, output_format="dense"))
     for factor in (1.0, -2.5):
         scale = factor * jnp.arange(1.0, 10.0)
         expected = jax.jacfwd(scaled)(x, scale, shift, index)
@@ -223,13 +223,15 @@ def test_solve_with_parameter_argument():
     f = implicit(solve, residual)
     assert jacobian_sparsity(f, jnp.ones(5), 0.0).nnz == 5
     np.testing.assert_allclose(
-        jacobian(f, jnp.ones(5), 0.0)(jnp.ones(5), 2.0), jax.jacfwd(f)(jnp.ones(5), 2.0), atol=1e-12
+        jacobian(f, jnp.ones(5), 0.0)(jnp.ones(5), 2.0).todense(),
+        jax.jacfwd(f)(jnp.ones(5), 2.0),
+        atol=1e-12,
     )
 
 
 def test_bcoo_output():
     x = jnp.linspace(0.1, 1.5, 30)
-    result = jax.jit(jacobian(constraint, x, output_format="bcoo"))(x)
+    result = jax.jit(jacobian(constraint, x))(x)
     assert isinstance(result, BCOO)
     assert result.nse < 30 * 27 / 3
     np.testing.assert_allclose(result.todense(), jax.jacfwd(constraint)(x), atol=1e-11)

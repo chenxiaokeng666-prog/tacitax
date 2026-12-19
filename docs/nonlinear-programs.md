@@ -61,8 +61,8 @@ lam0 = jnp.ones(N)
 
 grad = jax.jit(jax.grad(objective))
 cons = jax.jit(constraints)
-jac = jax.jit(jacobian(constraints, x0, output_format="bcoo"))
-hess = jax.jit(hessian(lagrangian, x0, 1.0, lam0, output_format="bcoo", tril=True))
+jac = jax.jit(jacobian(constraints, x0))
+hess = jax.jit(hessian(lagrangian, x0, 1.0, lam0, tril=True))
 
 jac(x0).nse  # => 59
 hess(x0, 1.0, lam0).nse  # => 60

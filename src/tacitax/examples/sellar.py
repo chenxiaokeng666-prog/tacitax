@@ -79,8 +79,8 @@ def make_functions(solve):
 def sparse_derivatives(v, m):
     """Build the problem with tacitax."""
     objective, constraints, lagrangian = make_functions(implicit(solve, residual, has_aux=True))
-    jac = jax.jit(jacobian(constraints, v, output_format="bcoo"))
-    hess = jax.jit(hessian(lagrangian, v, 1.0, jnp.ones(m), output_format="bcoo", tril=True))
+    jac = jax.jit(jacobian(constraints, v))
+    hess = jax.jit(hessian(lagrangian, v, 1.0, jnp.ones(m), tril=True))
     jac_structure = np.asarray(jac(v).indices).T
     hess_structure = np.asarray(hess(v, 1.0, jnp.ones(m)).indices).T
     return (

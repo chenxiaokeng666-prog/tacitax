@@ -36,7 +36,7 @@ and `load()`.
 ## `jacobian`
 
 ```py
-jacobian(fn, x, *args, sparsity=None, mode=None, output_format="dense")
+jacobian(fn, x, *args, sparsity=None, mode=None, output_format="bcoo")
 ```
 
 Returns `jac(x, *args)`, which computes the Jacobian of `fn` with respect to `x`.
@@ -45,7 +45,7 @@ Returns `jac(x, *args)`, which computes the Jacobian of `fn` with respect to `x`
 |---|---|
 | `sparsity` | A known pattern. Detected when omitted. |
 | `mode` | `"fwd"` or `"rev"`. By default, whichever needs fewer products. |
-| `output_format` | `"dense"` or `"bcoo"`. |
+| `output_format` | `"bcoo"` for a sparse matrix, or `"dense"` for an ordinary array. |
 
 ## `hessian_sparsity`
 
@@ -59,7 +59,7 @@ respect to `x`. `args` are treated as in `jacobian_sparsity`.
 ## `hessian`
 
 ```py
-hessian(fn, x, *args, sparsity=None, mode=None, output_format="dense", tril=False)
+hessian(fn, x, *args, sparsity=None, mode=None, output_format="bcoo", tril=False)
 ```
 
 Returns `hess(x, *args)`, which computes the Hessian of `fn` with respect to `x`.
@@ -68,7 +68,7 @@ Returns `hess(x, *args)`, which computes the Hessian of `fn` with respect to `x`
 |---|---|
 | `sparsity` | A known symmetric pattern. Detected when omitted. |
 | `mode` | `"fwd_over_rev"`, `"rev_over_fwd"` or `"rev_over_rev"`. |
-| `output_format` | `"dense"` or `"bcoo"`. |
+| `output_format` | `"bcoo"` for a sparse matrix, or `"dense"` for an ordinary array. |
 | `tril` | Return only the lower triangle and diagonal. |
 
 ## Errors raised during detection

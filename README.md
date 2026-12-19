@@ -36,7 +36,7 @@ def constraints(x):  # 100 independent solves
 
 
 x = jnp.linspace(0.0, 1.0, 200)
-jac = jax.jit(jacobian(constraints, x, output_format="bcoo"))  # 2 products, not 200
+jac = jax.jit(jacobian(constraints, x))  # 2 products, not 200
 J = jac(x)
 ```
 
