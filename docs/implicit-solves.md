@@ -43,7 +43,8 @@ arguments are allowed, and have no derivative.
 
 ## Pass parameters, don't capture them
 
-This fails when differentiated with respect to `p`, because `implicit` cannot see it:
+**Don't do this.** Here `p` is captured from the surrounding function. `implicit` cannot see it,
+so differentiating with respect to `p` fails:
 
 ```python
 def captured(p):
@@ -57,6 +58,23 @@ with jax.enable_x64(True):
     except jax.errors.UnexpectedTracerError:
         print("p must be an argument")
 ```
+
+**Do this instead.** Make `p` an argument of both the solver and the residual, and pass it in the
+call:
+
+```python
+def passed(p):
+    g = implicit(lambda x, p: solve(x, p), lambda u, x, p: residual(u, x, p))
+    return g(x, p).sum()
+
+
+with jax.enable_x64(True):
+    slope = (passed(2.0 + 1e-6) - passed(2.0 - 1e-6)) / 2e-6
+    bool(jnp.allclose(jax.grad(passed)(2.0), slope))  # => True
+```
+
+The lambdas are only there to show the difference. `solve` and `residual` already take `p`, so
+`implicit(solve, residual)` is the same.
 
 Constants that you never differentiate with respect to may be captured.
 
