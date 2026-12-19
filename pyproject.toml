@@ -39,8 +39,16 @@ asdex = "==0.5.2"
 [tool.pixi.feature.asdex1.pypi-dependencies]
 asdex = ">=1.0"
 
+# Tools for drawing the diagrams in docs/images. tacitax itself does not need them.
+[tool.pixi.feature.diagrams.dependencies]
+tectonic = "*"
+poppler = "*"
+
+[tool.pixi.feature.diagrams.pypi-dependencies]
+pyxdsm = ">=2.3"
+
 [tool.pixi.environments]
-default = ["asdex1"]
+default = ["asdex1", "diagrams"]
 asdex05 = ["asdex05"]
 
 [tool.pixi.tasks]

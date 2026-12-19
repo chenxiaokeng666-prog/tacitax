@@ -1,9 +1,9 @@
 """
 Draw the XDSMs of the Sellar example: one station, and the chain of them.
 
-Needs pyXDSM (``pip install pyxdsm``), ``tectonic`` for LaTeX, and ``pdftocairo`` from poppler:
+The pixi environment has what this needs: pyXDSM, tectonic for LaTeX, and poppler for SVG.
 
-    python sellar_xdsm.py
+    pixi run python docs/images/sellar_xdsm.py
 """
 
 import subprocess
