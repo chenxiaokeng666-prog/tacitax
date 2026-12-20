@@ -46,6 +46,10 @@ testpaths = ["tests"]
 
 [tool.pixi.workspace]
 channels = ["conda-forge"]
+# Wait a week before using a new release, in case it is broken or malicious.
+exclude-newer = "7d"
+# Both have releases from December 2026 that tacitax needs. Remove this line after 2026-12-25.
+pypi-exclude-newer = { exemptions = { asdex = "*", unopy = "*" } }
 # macOS 15 is the oldest that unopy has wheels for.
 platforms = ["win-64", "linux-64", { name = "macos-arm64", platform = "osx-arm64", macos = "15.0" }]
 
