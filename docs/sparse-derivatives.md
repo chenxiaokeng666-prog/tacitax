@@ -159,12 +159,46 @@ Rules that only compute the true derivative in a better way are safe, because th
 own operations show the same dependence. Solves wrapped with `implicit` are safe too: tacitax
 handles their rule itself.
 
-If you use a custom rule you are unsure of, compare with a dense derivative at a typical point:
+If you use a custom rule you are unsure of, check the pattern with asdex's
+`check_jacobian_correctness` or `check_hessian_correctness` at a typical, nonzero point. By default
+they compare products with random vectors instead of forming the dense matrix:
+
+```python
+import asdex
+from tacitax import hessian_sparsity
+
+with jax.enable_x64(True):
+    jac_coloring = asdex.jacobian_coloring_from_sparsity(jacobian_sparsity(constraints, x))
+    asdex.check_jacobian_correctness(constraints, x, jac_coloring)
+
+    hess_fn = lambda x: lagrangian(x, 1.0, lam)
+    hess_coloring = asdex.hessian_coloring_from_sparsity(hessian_sparsity(hess_fn, x))
+    asdex.check_hessian_correctness(hess_fn, x, hess_coloring)
+```
+
+Running `check_jacobian_correctness` on `rounded` above catches the missed entries and raises an
+error:
 
 ```python
 with jax.enable_x64(True):
-    bool(jnp.allclose(jacobian(constraints, x)(x).todense(), jax.jacfwd(constraints)(x)))  # => True
+    rounded_coloring = asdex.jacobian_coloring_from_sparsity(jacobian_sparsity(rounded, y))
+    try:
+        asdex.check_jacobian_correctness(rounded, y, rounded_coloring)
+    except asdex.VerificationError:
+        caught = True
+    caught  # => True
 ```
+
+Keep three caveats in mind when using these checks:
+
+- **If the check fails, pass the correct pattern yourself with `sparsity`.** asdex's error message
+  asks you to report the problem to asdex, which is not the fix when a custom derivative rule hid
+  the dependence.
+- **They do not catch unconverged solves or a residual that does not match its solver.** Both sides
+  of the comparison use the same implicit derivative rule, so they will agree; use finite
+  differences to check solver convergence or residual consistency.
+- **They check only one point.** Entries whose derivative happens to be zero at `x` can still be
+  missed, so test at a typical, nonzero point.
 
 If they differ, pass the correct pattern yourself with `sparsity`:
 
