@@ -189,6 +189,7 @@ Start with the [introduction](https://github.com/robfalck/tacitax/blob/main/docs
 - [Sellar demonstration](https://github.com/robfalck/tacitax/blob/main/docs/sellar.md)
 - [How it works](https://github.com/robfalck/tacitax/blob/main/docs/how-it-works.md)
 - [API reference](https://github.com/robfalck/tacitax/blob/main/docs/api.md)
+- [Release notes](https://github.com/robfalck/tacitax/blob/main/release_notes.md)
 
 ## Development
 

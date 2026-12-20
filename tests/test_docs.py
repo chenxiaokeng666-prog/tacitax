@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).parents[1]
 # The README links to files by full URL, so that the links also work on PyPI.
 REPO = "https://github.com/robfalck/tacitax/blob/main/"
-PAGES = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
+PAGES = [ROOT / "README.md", ROOT / "release_notes.md", *sorted((ROOT / "docs").glob("*.md"))]
 BLOCK = re.compile(r"^```python\n(.*?)^```", re.S | re.M)
 SHOWN = re.compile(r"^( *)(\S.*?)  # => (.+)$", re.M)
 
