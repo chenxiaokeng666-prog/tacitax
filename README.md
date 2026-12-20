@@ -2,12 +2,24 @@
 
 `tacitax`  _(/ˈtæsɪˌtæks/)_ provides implicit derivatives, and sparse Jacobians and Hessians, for solvers written in JAX.
 
+[optimistix](https://github.com/patrick-kidger/optimistix) provides efficient differentiation
+_across_ nonlinear solves in JAX. [asdex](https://github.com/adrhill/asdex) provides structural
+Jacobian and Hessian sparsity and coloring, which is useful with sparse optimization tools like
+[cyipopt](https://github.com/mechmotum/cyipopt) or [unopy](https://github.com/cvanaret/Uno).
+But on its own, `asdex` cannot see the true sparsity through a nonlinear solve, because the
+solver's iterations appear to couple everything to everything.
+
+Inspired by [ImplicitAD.jl](https://github.com/byuflowlab/ImplicitAD.jl), `tacitax` combines
+`asdex` with nonlinear solvers, either your own or those in optimistix, to allow efficient
+coloring of Jacobians and Hessians across implicit calculations.
+
 Wrap a solver and its residual with `implicit`, and JAX differentiates the equations instead
-of the iterations. Sparse Jacobians and Hessians can then be detected *through* the solve,
-which tracing the solver cannot do. It works with your own solvers or with
-[optimistix](https://github.com/patrick-kidger/optimistix). It is built on
-[asdex](https://github.com/adrhill/asdex) and inspired by
-[ImplicitAD.jl](https://github.com/byuflowlab/ImplicitAD.jl).
+of the iterations. Sparse Jacobians and Hessians can then be detected *across* the solve,
+which tracing the solver cannot do.
+
+```
+pip install tacitax
+```
 
 ```python
 import jax
@@ -39,6 +51,61 @@ with jax.enable_x64(True):
     J = jac(x)
 ```
 
+## What it finds
+
+asdex can draw the pattern. Here are five of those solves, with two inputs and two outputs each:
+
+```python
+import asdex
+from tacitax import jacobian_sparsity
+
+
+def five_solves(x):
+    return jax.vmap(f)(x.reshape(5, 2)).ravel()
+
+
+with jax.enable_x64(True):
+    pattern = jacobian_sparsity(five_solves, jnp.ones(10))
+    print(asdex.jacobian_coloring_from_sparsity(pattern))
+```
+
+```
+ColoredPattern(10×10, nnz=20, sparsity=80.0%, JVP, 2 colors)
+  2 JVPs (instead of 10 VJPs or 10 JVPs)
+● ● ⋅ ⋅ ⋅ ⋅ ⋅ ⋅ ⋅ ⋅   ● ●
+● ● ⋅ ⋅ ⋅ ⋅ ⋅ ⋅ ⋅ ⋅   ● ●
+⋅ ⋅ ● ● ⋅ ⋅ ⋅ ⋅ ⋅ ⋅   ● ●
+⋅ ⋅ ● ● ⋅ ⋅ ⋅ ⋅ ⋅ ⋅   ● ●
+⋅ ⋅ ⋅ ⋅ ● ● ⋅ ⋅ ⋅ ⋅   ● ●
+⋅ ⋅ ⋅ ⋅ ● ● ⋅ ⋅ ⋅ ⋅ → ● ●
+⋅ ⋅ ⋅ ⋅ ⋅ ⋅ ● ● ⋅ ⋅   ● ●
+⋅ ⋅ ⋅ ⋅ ⋅ ⋅ ● ● ⋅ ⋅   ● ●
+⋅ ⋅ ⋅ ⋅ ⋅ ⋅ ⋅ ⋅ ● ●   ● ●
+⋅ ⋅ ⋅ ⋅ ⋅ ⋅ ⋅ ⋅ ● ●   ● ●
+```
+
+On the left is the Jacobian. No solve depends on another's inputs, so it is block diagonal. On the
+right is what gets computed: columns that share no rows are combined, which leaves two. With 100
+solves there are still only two.
+
+Without tacitax, asdex traces the solver's iterations and has to assume that every output depends
+on every input. Nothing can be combined:
+
+```
+ColoredPattern(10×10, nnz=100, sparsity=0.0%, JVP, 10 colors)
+  10 JVPs (instead of 10 VJPs or 10 JVPs)
+● ● ● ● ● ● ● ● ● ●   ● ● ● ● ● ● ● ● ● ●
+● ● ● ● ● ● ● ● ● ●   ● ● ● ● ● ● ● ● ● ●
+● ● ● ● ● ● ● ● ● ●   ● ● ● ● ● ● ● ● ● ●
+● ● ● ● ● ● ● ● ● ●   ● ● ● ● ● ● ● ● ● ●
+● ● ● ● ● ● ● ● ● ●   ● ● ● ● ● ● ● ● ● ●
+● ● ● ● ● ● ● ● ● ● → ● ● ● ● ● ● ● ● ● ●
+● ● ● ● ● ● ● ● ● ●   ● ● ● ● ● ● ● ● ● ●
+● ● ● ● ● ● ● ● ● ●   ● ● ● ● ● ● ● ● ● ●
+● ● ● ● ● ● ● ● ● ●   ● ● ● ● ● ● ● ● ● ●
+● ● ● ● ● ● ● ● ● ●   ● ● ● ● ● ● ● ● ● ●
+```
+
 ## Using Newton solvers from Optimistix
 
 You don't need to write the solver. Here optimistix's Newton method solves the same residual,
@@ -64,28 +131,22 @@ with jax.enable_x64(True):
 ```
 
 optimistix differentiates implicitly by itself. Wrapping it adds the sparsity. See
-[Solvers](docs/solvers.md) for other methods, Gauss-Seidel and relaxation.
+[Solvers](https://github.com/robfalck/tacitax/blob/main/docs/solvers.md) for other methods, Gauss-Seidel and relaxation.
 
 ## What sparsity buys in an optimization
 
-[`tacitax.examples.sellar`](src/tacitax/examples/sellar.py) optimizes a chain of Sellar problems with
+[`tacitax.examples.sellar`](https://github.com/robfalck/tacitax/blob/main/src/tacitax/examples/sellar.py) optimizes a chain of Sellar problems with
 [Uno](https://github.com/cvanaret/Uno). Each station is a coupled solve with three design
 variables, linked to its neighbors by a constraint. Both versions use the same optimistix
 solver and exact first and second derivatives. "Without" uses JAX's own dense derivatives.
 
-Each station solves its own two coupled disciplines. Newton's method adjusts $y_1$ and $y_2$
-until both residuals are zero, and `tacitax` wraps that loop:
-
-![XDSM of one station: Newton sends y1 and y2 to two disciplines, which return residuals. The converged values go to the objective.](docs/images/sellar_station.svg)
+Each station solves its own two coupled disciplines. Newton's method adjusts `y1` and `y2`
+until both residuals are zero, and `tacitax` wraps that loop.
 
 The optimizer sees a chain of these. The stations don't feed each other, so all the solves run
-at once under `vmap`. Only the link, a limit on how much $z_1$ changes between neighbors, ties
-them together. That is why the derivatives are sparse:
-
-![XDSM of the chain: Uno sends each station its own design variables. Each station returns its constraints and its share of the objective, and a separate link compares z1 between neighbors.](docs/images/sellar_chain.svg)
-
-These diagrams are [XDSMs](https://github.com/mdolab/pyXDSM). Blocks are on the diagonal. Data
-enters a block from above or below and leaves it to the left or right.
+at once under `vmap`. Only the link, a limit on how much `z1` changes between neighbors, ties
+them together. That is why the derivatives are sparse. The
+[Sellar demonstration](https://github.com/robfalck/tacitax/blob/main/docs/sellar.md) has diagrams and walks through the code.
 
 | Stations | Variables | Jacobian + Hessian entries, without | Jacobian + Hessian entries, with | Without (CPU) | With (CPU) | With (GPU) |
 |---|---|---|---|---|---|---|
@@ -111,7 +172,7 @@ WSL2) and exclude setup. Detecting the sparsity and compiling took 2 to 4 s up t
 and about 24 s at 30,000. The dense version took about 1 s to compile, so for a single small
 problem it finishes first.
 
-To run it, install `optimistix` and `unopy`, then:
+To run it:
 
 ```
 python -m tacitax.examples.sellar
@@ -119,14 +180,15 @@ python -m tacitax.examples.sellar
 
 ## Documentation
 
-Start with the [introduction](docs/index.md), which covers installation.
+Start with the [introduction](https://github.com/robfalck/tacitax/blob/main/docs/index.md), which covers installation.
 
-- [Implicit solves](docs/implicit-solves.md)
-- [Sparse derivatives](docs/sparse-derivatives.md)
-- [Solvers](docs/solvers.md)
-- [Optimization](docs/optimization.md)
-- [How it works](docs/how-it-works.md)
-- [API reference](docs/api.md)
+- [Implicit solves](https://github.com/robfalck/tacitax/blob/main/docs/implicit-solves.md)
+- [Sparse derivatives](https://github.com/robfalck/tacitax/blob/main/docs/sparse-derivatives.md)
+- [Solvers](https://github.com/robfalck/tacitax/blob/main/docs/solvers.md)
+- [Optimization](https://github.com/robfalck/tacitax/blob/main/docs/optimization.md)
+- [Sellar demonstration](https://github.com/robfalck/tacitax/blob/main/docs/sellar.md)
+- [How it works](https://github.com/robfalck/tacitax/blob/main/docs/how-it-works.md)
+- [API reference](https://github.com/robfalck/tacitax/blob/main/docs/api.md)
 
 ## Development
 
@@ -139,4 +201,4 @@ The tests run every `python` block in the documentation and check the values sho
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+[MIT](https://github.com/robfalck/tacitax/blob/main/LICENSE).

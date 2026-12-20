@@ -79,7 +79,9 @@ def test_vmap_and_sparsity(name):
     pattern = jacobian_sparsity(fn, x)
     assert pattern.nnz == 3 * N**2
     np.testing.assert_allclose(
-        jacobian(fn, x, sparsity=pattern)(x).todense()[:N, :N], jax.jacfwd(plain)(X, 1.3), atol=1e-10
+        jacobian(fn, x, sparsity=pattern)(x).todense()[:N, :N],
+        jax.jacfwd(plain)(X, 1.3),
+        atol=1e-10,
     )
 
 

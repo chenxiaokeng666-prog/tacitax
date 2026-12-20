@@ -43,9 +43,7 @@ def gauss_seidel(relaxation):
 
     def solve(x):
         solver = optx.FixedPointIteration(rtol=1e-12, atol=1e-12)
-        return report(
-            optx.fixed_point(sweep, solver, jnp.zeros(3), x, max_steps=200, throw=False)
-        )
+        return report(optx.fixed_point(sweep, solver, jnp.zeros(3), x, max_steps=200, throw=False))
 
     return implicit(solve, residual, has_aux=True)
 

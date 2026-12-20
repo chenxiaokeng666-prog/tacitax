@@ -19,13 +19,11 @@ comes from [ImplicitAD.jl](https://github.com/byuflowlab/ImplicitAD.jl).
 
 ## Installation
 
-tacitax is not on PyPI yet. From a copy of the repository:
-
 ```
-pip install -e .
+pip install tacitax
 ```
 
-Use `pip install -e ".[examples]"` to include what the examples need.
+This includes optimistix and Uno, which the examples use.
 
 It needs Python 3.12 or later and JAX 0.11. JAX 0.12 is excluded until asdex supports it. For
 a GPU, also install the CUDA build of JAX, for example `pip install "jax[cuda12]<0.12"`. On
@@ -107,5 +105,6 @@ The Jacobian has 200 columns but takes only two products to compute.
 - [Sparse derivatives](sparse-derivatives.md): Jacobians, Hessians and their patterns.
 - [Solvers](solvers.md): using optimistix, block Gauss-Seidel and relaxation.
 - [Optimization](optimization.md): supplying derivatives to IPOPT and similar.
+- [Sellar demonstration](sellar.md): a chain of coupled problems, from the solve to the optimum.
 - [How it works](how-it-works.md): the mathematics, and what the patterns guarantee.
 - [API reference](api.md)

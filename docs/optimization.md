@@ -127,10 +127,8 @@ with jax.enable_x64(True):
 ## Using Uno
 
 Uno's Python interface, `unopy`, needs the same pieces, passed as functions.
-[`tacitax.examples.sellar`](../src/tacitax/examples/sellar.py) uses it, and compares the result with JAX's
-dense derivatives.
-
-![XDSM of the chain: each station is an independent solve, and a link constraint compares neighbors.](images/sellar_chain.svg)
+The [Sellar demonstration](sellar.md) uses it to optimize a chain of coupled problems, and compares
+the result with JAX's dense derivatives.
 
 ## Practical notes
 

@@ -27,7 +27,15 @@ from tacitax._implicit import MARKER
 _SHARED_LIMIT = 32
 
 # Call-like primitives whose body can be evaluated inline.
-_INLINE = {"jit", "pjit", "closed_call", "custom_jvp_call", "custom_vjp_call", "remat2", "checkpoint"}
+_INLINE = {
+    "jit",
+    "pjit",
+    "closed_call",
+    "custom_jvp_call",
+    "custom_vjp_call",
+    "remat2",
+    "checkpoint",
+}
 
 
 def jacobian_sparsity(fn: Callable, x: Any, *args: Any) -> asdex.SparsityPattern:
@@ -181,9 +189,7 @@ def hessian(
         sparsity = hessian_sparsity(fn, x, *args)
     coloring = asdex.hessian_coloring_from_sparsity(sparsity, mode=mode)
     # asdex stores BCOO entries in the order of the coloring's pattern.
-    lower = np.flatnonzero(
-        np.asarray(coloring.sparsity.rows) >= np.asarray(coloring.sparsity.cols)
-    )
+    lower = np.flatnonzero(np.asarray(coloring.sparsity.rows) >= np.asarray(coloring.sparsity.cols))
 
     def hess(y, *args):
         # asdex ties a coloring to functions of one argument, so bind the others here.
@@ -218,9 +224,7 @@ def _flatten(fn, x, args):
         The flat function, its example input, and the size of ``x``, which comes first.
     """
     leaves, treedef = jax.tree.flatten(args)
-    varying = [
-        i for i, v in enumerate(leaves) if jnp.issubdtype(jnp.result_type(v), jnp.inexact)
-    ]
+    varying = [i for i, v in enumerate(leaves) if jnp.issubdtype(jnp.result_type(v), jnp.inexact)]
     z, unravel = ravel_pytree((x, [leaves[i] for i in varying]))
 
     def flat_fn(z):
@@ -431,7 +435,7 @@ def _curvature(residual, rows, cols, n):
         if variables.isdisjoint(is_candidate):
             continue
         own = variables - is_shared
-        for equations, owner in groups:
+        for equations, owner in groups:  # noqa: B007 (used after the loop)
             if owner.keys().isdisjoint(own):
                 break
         else:

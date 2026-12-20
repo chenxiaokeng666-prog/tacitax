@@ -4,17 +4,39 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tacitax"
-version = "0.0.1.dev0"
+version = "0.0.1"
 description = "Implicit derivatives and sparsity through JAX solvers"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
+authors = [{ name = "Rob Falck" }]
+keywords = ["jax", "implicit differentiation", "automatic differentiation", "sparsity", "optimization"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
 requires-python = ">=3.12"
-dependencies = ["jax>=0.11,<0.12", "numpy", "scipy", "asdex>=0.5.2"]
+dependencies = [
+    "jax>=0.11,<0.12",
+    "numpy",
+    "scipy",
+    "asdex>=0.5.2",
+    "optimistix>=0.1",
+    "unopy>=0.5",
+]
+
+[project.urls]
+Repository = "https://github.com/robfalck/tacitax"
+Documentation = "https://github.com/robfalck/tacitax/blob/main/docs/index.md"
+Issues = "https://github.com/robfalck/tacitax/issues"
 
 [project.optional-dependencies]
-test = ["pytest", "optimistix>=0.1"]
-examples = ["optimistix>=0.1", "unopy>=0.5"]
+test = ["pytest"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/tacitax"]
@@ -24,13 +46,18 @@ testpaths = ["tests"]
 
 [tool.pixi.workspace]
 channels = ["conda-forge"]
-platforms = ["win-64", "linux-64"]
+# Wait a week before using a new release, in case it is broken or malicious.
+exclude-newer = "7d"
+# Both have releases from December 2026 that tacitax needs. Remove this line after 2026-12-25.
+pypi-exclude-newer = { exemptions = { asdex = "*", unopy = "*" } }
+# macOS 15 is the oldest that unopy has wheels for.
+platforms = ["win-64", "linux-64", { name = "macos-arm64", platform = "osx-arm64", macos = "15.0" }]
 
 [tool.pixi.dependencies]
 python = "3.13.*"
 
 [tool.pixi.pypi-dependencies]
-tacitax = { path = ".", editable = true, extras = ["test", "examples"] }
+tacitax = { path = ".", editable = true, extras = ["test"] }
 
 # The oldest supported asdex.
 [tool.pixi.feature.asdex05.pypi-dependencies]
@@ -47,9 +74,42 @@ poppler = "*"
 [tool.pixi.feature.diagrams.pypi-dependencies]
 pyxdsm = ">=2.3"
 
+# Tools for maintaining tacitax. For example, `pixi run bump minor` bumps the version.
+[tool.pixi.feature.dev.dependencies]
+ruff = ">=0.17,<0.18"
+uv = "*"
+
+[tool.pixi.feature.dev.tasks]
+bump = "uv version --frozen --bump"
+build = "uv build"
+ruff = "ruff"
+
 [tool.pixi.environments]
 default = ["asdex1", "diagrams"]
 asdex05 = ["asdex05"]
+dev = ["asdex1", "dev"]
 
 [tool.pixi.tasks]
 test = "pytest"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E", "W", # pycodestyle
+    "F", # pyflakes
+    "I", # import sorting
+    "UP", # outdated syntax
+    "B", # likely bugs
+    "S", # security, from bandit
+    "NPY", # NumPy
+    "RUF", # ruff's own rules
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use `assert`, and run the code in the docs with `exec`.
+"tests/*" = ["S101"]
+"tests/test_docs.py" = ["S102"]
+# This script runs fixed LaTeX and SVG commands from the pixi environment.
+"docs/images/sellar_xdsm.py" = ["S603", "S607"]

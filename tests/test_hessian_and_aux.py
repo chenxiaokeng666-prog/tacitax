@@ -259,7 +259,9 @@ def test_aux_does_not_change_derivatives():
         np.testing.assert_allclose(jac, diff(curved)(x), atol=1e-12)
         assert aux["converged"]
     np.testing.assert_allclose(
-        jax.hessian(lambda x: f(x)[0].sum())(x), jax.hessian(lambda x: curved(x).sum())(x), atol=1e-11
+        jax.hessian(lambda x: f(x)[0].sum())(x),
+        jax.hessian(lambda x: curved(x).sum())(x),
+        atol=1e-11,
     )
     batched = jax.vmap(jax.jacfwd(f, has_aux=True))(jnp.stack([x, 2 * x]))[0]
     np.testing.assert_allclose(batched[1], jax.jacfwd(curved)(2 * x), atol=1e-12)

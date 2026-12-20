@@ -1,12 +1,10 @@
-"""Check the Sellar example, where unopy is installed."""
+"""Check the Sellar example."""
 
 import jax
 import numpy as np
 import pytest
 
-pytest.importorskip("unopy")
-
-from tacitax.examples import sellar  # noqa: E402
+from tacitax.examples import sellar
 
 
 @pytest.mark.filterwarnings("ignore:Detected a fully dense", "ignore:Coloring used")
