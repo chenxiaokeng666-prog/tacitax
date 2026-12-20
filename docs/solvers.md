@@ -5,7 +5,7 @@ tacitax works with any solver JAX can trace. For most uses we suggest
 Levenberg-Marquardt and fixed-point solvers that run on CPU and GPU.
 
 optimistix already differentiates implicitly. Wrapping it in `implicit` adds sparsity
-detection. Install it separately with `pip install optimistix`.
+detection. It is installed with tacitax.
 
 ## Newton and related methods
 
@@ -94,5 +94,5 @@ both levels.
 
 ## A full example
 
-[`tacitax.examples.sellar`](../src/tacitax/examples/sellar.py) uses optimistix's Newton solver inside an
-optimization, and compares it with and without sparse derivatives.
+The [Sellar demonstration](sellar.md) uses optimistix's Newton solver inside an optimization, and
+compares it with and without sparse derivatives.

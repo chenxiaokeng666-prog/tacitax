@@ -1,5 +1,14 @@
 # How it works
 
+tacitax does two separate things with a solve and its residual:
+
+- **Derivatives** come from the residual at the solution, by the implicit function theorem. The
+  solver's iterations are never differentiated.
+- **Sparsity** comes from the structure of the residual. The solver's iterations are never
+  inspected.
+
+asdex then uses the pattern to compute the derivatives with fewer products.
+
 ## First derivatives
 
 A converged solve satisfies $R(u, x) = 0$. Differentiating gives
@@ -39,8 +48,63 @@ $\partial R/\partial u$ and $\partial R/\partial x$. Then it combines them:
 This is the pattern of $(\partial R/\partial u)^{-1}\, \partial R/\partial x$. Independent
 blocks stay independent, and sequential coupling gives a triangular pattern.
 
-To find the solves, `implicit` marks each one in the traced program together with its
-residual. `vmap` transforms both alike, so batched solves need no special treatment.
+### A small example
+
+Here the second equation uses the first unknown, and the third stands alone:
+
+```python
+import jax
+import jax.numpy as jnp
+from tacitax import implicit, jacobian_sparsity
+
+
+def residual(u, x):
+    return jnp.array([2 * u[0] - x[0], u[1] + u[1] ** 3 - u[0] * x[1], 3 * u[2] - x[2]])
+
+
+def solve(x):
+    def step(_, u):
+        return u - jnp.linalg.solve(jax.jacfwd(residual)(u, x), residual(u, x))
+
+    return jax.lax.fori_loop(0, 20, step, jnp.zeros(3))
+
+
+f = implicit(solve, residual)
+print(jacobian_sparsity(f, jnp.ones(3)))
+```
+
+```
+SparsityPattern(3×3, nnz=4, sparsity=55.6%)
+● ⋅ ⋅
+● ● ⋅
+⋅ ⋅ ●
+```
+
+Each unknown is matched with its own equation. Equation 2 contains unknown 1, so unknown 2 points to
+unknown 1 and inherits its input. That gives the second row two entries, although equation 2
+never mentions the first input. Nothing leads to or from unknown 3, so it stays independent.
+
+## Finding the solves in a JAX program
+
+JAX can trace a function into a *jaxpr*, a list of the operations it performs. tacitax works on that
+list, and has to recognize which part of it is a solve.
+
+So `implicit` puts each solve and its residual inside one jitted function with a special name.
+JAX keeps the name in the jaxpr:
+
+```python
+"tacitax_solve" in str(jax.make_jaxpr(f)(jnp.ones(3)))  # => True
+```
+
+During detection tacitax walks through the jaxpr. At each marked function it takes out the
+residual, finds the pattern as above, and puts a simple function with that pattern in place of the
+solve. asdex then sees a program with no iterations in it.
+
+Keeping the two together matters because JAX transforms them together. Under `vmap` the solve and
+its residual are both batched, so batched solves need no special treatment.
+
+This happens only when a pattern is detected. Ordinary calls run your solver, and the compiler
+drops the residual because nothing uses it.
 
 ## The Hessian pattern
 
@@ -84,3 +148,15 @@ Columns that share no row can be computed with one product. asdex groups them by
 coloring, and the number of colors is the number of products. Hessians use their symmetry to
 need fewer. For local collocation, the number of colors depends on the size of a segment, not
 on how many there are.
+
+## What it relies on in JAX
+
+Derivatives use JAX's public interface. Detection has to read jaxprs, and JAX makes
+[no compatibility guarantee](https://docs.jax.dev/en/latest/jep/15856-jex.html) for that part.
+asdex depends on JAX's internals too. This is why tacitax accepts only a narrow range of JAX
+versions.
+
+If JAX stopped keeping the name, tacitax would not recognize the solves, and asdex would trace
+their iterations. The result would be a dense pattern or an error.
+
+Sparse results use JAX's `BCOO` format, which is in `jax.experimental`.

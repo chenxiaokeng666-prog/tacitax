@@ -24,16 +24,10 @@ import warnings
 import jax
 import jax.numpy as jnp
 import numpy as np
+import optimistix as optx
+import unopy
 
 from tacitax import hessian, implicit, jacobian
-
-try:
-    import optimistix as optx
-    import unopy
-except ImportError as error:
-    raise ImportError(
-        "The Sellar example needs optimistix and unopy: pip install optimistix 'unopy>=0.5'"
-    ) from error
 
 Z1_STEP = 0.05  # Largest change of z1 between neighbors.
 

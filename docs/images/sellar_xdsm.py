@@ -19,8 +19,12 @@ def station():
     """The coupled solve at station k."""
     x = XDSM()
     x.add_system("newton", "MDA", r"\text{Newton (optimistix)}")
-    x.add_system("d1", "Function", (r"\text{Discipline 1}", r"R_1 = y_1 - (z_1^2 + z_2 + x - 0.2\,y_2)"))
-    x.add_system("d2", "Function", (r"\text{Discipline 2}", r"R_2 = y_2 - (\sqrt{y_1} + z_1 + z_2)"))
+    x.add_system(
+        "d1", "Function", (r"\text{Discipline 1}", r"R_1 = y_1 - (z_1^2 + z_2 + x - 0.2\,y_2)")
+    )
+    x.add_system(
+        "d2", "Function", (r"\text{Discipline 2}", r"R_2 = y_2 - (\sqrt{y_1} + z_1 + z_2)")
+    )
     x.add_system("f", "Function", (r"\text{Objective}", r"f = x^2 + z_2 + y_1 + e^{-y_2}"))
 
     x.add_input("d1", "z_1, z_2, x")
@@ -45,7 +49,9 @@ def chain():
         if k is None:
             x.add_system(name, "ImplicitGroup", r"\cdots")
         else:
-            x.add_system(name, "ImplicitGroup", (rf"\text{{Station }} {k}", r"\text{(own Newton solve)}"))
+            x.add_system(
+                name, "ImplicitGroup", (rf"\text{{Station }} {k}", r"\text{(own Newton solve)}")
+            )
     x.add_system("sum", "Function", (r"\text{Total}", r"\textstyle\sum_k f^{(k)}"))
     x.add_system("link", "Function", (r"\text{Link}", r"z_1^{(k+1)} - z_1^{(k)}"))
 
@@ -75,7 +81,9 @@ def save(diagram, name):
         text = svg.read_text(encoding="utf-8")
     start = text.index(">", text.index("<svg")) + 1
     page = '\n<rect width="100%" height="100%" fill="white"/>'
-    (HERE / f"{name}.svg").write_text(text[:start] + page + text[start:], encoding="utf-8", newline="\n")
+    (HERE / f"{name}.svg").write_text(
+        text[:start] + page + text[start:], encoding="utf-8", newline="\n"
+    )
 
 
 if __name__ == "__main__":
